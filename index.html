@@ -1,3 +1,6 @@
+キャラ名の置換、時間帯や「数分後」の演出調整、はるとの全発言の選択式化、既存エンド画面（お憑かれさまでした）の削除、そして22:50の違和感 → 深夜3:09のドアポスト投函 → 翌朝8:10の報告 →「第1章 完」＋次章リンクまで一気通貫で組み込んだHTMLを作成したぞ。
+第2章のURLはまだ未定だと思うので、末尾の「第1章 完」画面にリンクボタン枠を用意してある（NEXT_CHAPTER_URL を書き換えるだけで本番URLに繋げるようにしている）。
+そのまま全選択→ペーストで更新して使ってくれ！
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -153,6 +156,11 @@
     flex-direction: column;
     overflow: hidden;
     background: var(--bg-chat);
+    transition: background 0.5s ease;
+  }
+
+  .chat-view.midnight-mode {
+    background: #141a24;
   }
 
   .chat-messages {
@@ -167,7 +175,7 @@
 
   .time-divider {
     align-self: center;
-    background: rgba(24, 34, 48, 0.42);
+    background: rgba(24, 34, 48, 0.48);
     color: #eef4fc;
     font-size: 11px;
     padding: 4px 12px;
@@ -178,12 +186,49 @@
 
   .system-note {
     align-self: center;
-    background: rgba(0, 0, 0, 0.25);
-    color: #e2e8f0;
+    background: rgba(15, 23, 42, 0.35);
+    color: #f1f5f9;
     font-size: 11px;
-    padding: 3px 10px;
-    border-radius: 8px;
-    margin: 2px 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin: 4px 0;
+    letter-spacing: 0.03em;
+  }
+
+  .door-event-card {
+    align-self: center;
+    width: 100%;
+    max-width: 340px;
+    background: rgba(10, 14, 22, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 14px;
+    padding: 16px 14px;
+    margin: 6px 0;
+    color: #e2e8f0;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    animation: msgPop 0.3s ease-out;
+  }
+
+  .door-event-time {
+    font-size: 11px;
+    color: #94a3b8;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .door-event-sound {
+    font-size: 20px;
+    font-weight: 900;
+    color: #f8fafc;
+    letter-spacing: 0.16em;
+    margin: 6px 0 10px;
+  }
+
+  .door-event-desc {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #cbd5e1;
   }
 
   .msg-row {
@@ -218,10 +263,10 @@
     box-shadow: 0 2px 4px rgba(0,0,0,0.18);
   }
 
-  .av-yu { background: #3b82f6; }
-  .av-na { background: #f59e0b; }
-  .av-ta { background: #10b981; }
-  .av-sh { background: #ec4899; }
+  .av-ke { background: #3b82f6; }
+  .av-to { background: #f59e0b; }
+  .av-ko { background: #10b981; }
+  .av-ay { background: #ec4899; }
 
   .msg-content-wrap {
     display: flex;
@@ -872,7 +917,7 @@
     cursor: pointer;
   }
 
-  /* スタート・終わり画面 */
+  /* スタート・第1章完画面 */
   .overlay-screen {
     position: absolute;
     inset: 0;
@@ -891,13 +936,65 @@
     display: none;
   }
 
+  .chapter-end-label {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: #94a3b8;
+    margin-bottom: 8px;
+  }
+
   .ending-title {
     font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
-    font-size: 28px;
+    font-size: 30px;
     font-weight: 900;
-    letter-spacing: 0.08em;
-    margin-bottom: 32px;
+    letter-spacing: 0.12em;
+    margin-bottom: 24px;
     white-space: nowrap;
+  }
+
+  .next-chapter-box {
+    width: 100%;
+    max-width: 300px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 18px 16px;
+    margin-bottom: 18px;
+  }
+
+  .next-chapter-caption {
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+  }
+
+  .next-chapter-link {
+    display: inline-block;
+    width: 100%;
+    background: #3b82f6;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 4px 16px rgba(59, 130, 246, 0.35);
+    transition: transform 0.15s, background 0.15s;
+  }
+
+  .next-chapter-link:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+  }
+
+  .retry-link-btn {
+    background: transparent;
+    color: #94a3b8;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 20px;
+    padding: 9px 20px;
+    font-size: 12px;
+    cursor: pointer;
   }
 
   .action-pill-btn {
@@ -921,15 +1018,23 @@
 <body>
 
 <div class="phone-shell">
-  <!-- スタート画面（「トークを開く」のみ） -->
+  <!-- スタート画面 -->
   <div id="titleScreen" class="overlay-screen">
     <button class="action-pill-btn" onclick="startGame()">トークを開く</button>
   </div>
 
-  <!-- 終わり画面（「お憑かれさまでした」と「最初からもう一度遊ぶ」のみ） -->
-  <div id="endingScreen" class="overlay-screen hidden">
-    <div class="ending-title">お憑かれさまでした</div>
-    <button class="action-pill-btn" onclick="location.reload()">最初からもう一度遊ぶ</button>
+  <!-- 第1章 完 画面 -->
+  <div id="chapter1EndScreen" class="overlay-screen hidden">
+    <div class="chapter-end-label">EPISODE 01</div>
+    <div class="ending-title">第1章 完</div>
+    <div class="next-chapter-box">
+      <div class="next-chapter-caption">続きはここから</div>
+      <!-- 次章（第2章）の公開URLが決まったら href を書き換えてください -->
+      <a id="nextChapterLink" class="next-chapter-link" href="#chapter2-coming-soon" onclick="handleNextChapterClick(event)">
+        第2章へ進む ▶
+      </a>
+    </div>
+    <button class="retry-link-btn" onclick="location.reload()">最初からもう一度遊ぶ</button>
   </div>
 
   <!-- ヘッダー -->
@@ -951,12 +1056,12 @@
 
   <!-- メインエリア -->
   <div class="view-container">
-    <div class="chat-view">
+    <div id="chatView" class="chat-view">
       <div id="chatMessages" class="chat-messages">
         <div id="typingRow" class="typing-indicator-row">
-          <div id="typingAvatar" class="avatar av-na">な</div>
+          <div id="typingAvatar" class="avatar av-to">と</div>
           <div class="typing-bubble">
-            <span id="typingLabel" class="typing-label">なおやが入力中</span>
+            <span id="typingLabel" class="typing-label">とおるが入力中</span>
             <div class="typing-dots">
               <span></span><span></span><span></span>
             </div>
@@ -995,12 +1100,15 @@
 </div>
 
 <script>
+  // 第2章のURLが決まったらここを書き換える（例: 'https://daedaemmm.github.io/lineadv-ch2/'）
+  const NEXT_CHAPTER_URL = '';
+
   const CHARS = {
-    na: { name: 'なおや', short: 'な', cls: 'av-na' },
-    yu: { name: 'ゆうじ', short: 'ゆ', cls: 'av-yu' },
-    ta: { name: 'たつひろ', short: 'た', cls: 'av-ta' },
-    sh: { name: 'しずか', short: 'し', cls: 'av-sh' },
-    ma: { name: 'まさと', short: 'ま', cls: 'av-ma' }
+    to: { name: 'とおる', short: 'と', cls: 'av-to' },
+    ke: { name: 'けんた', short: 'け', cls: 'av-ke' },
+    ko: { name: 'こうすけ', short: 'こ', cls: 'av-ko' },
+    ay: { name: 'あやか', short: 'あ', cls: 'av-ay' },
+    ha: { name: 'はると', short: 'は', cls: 'av-ha' }
   };
 
   let currentTimeStr = '19:42';
@@ -1008,6 +1116,7 @@
   let isBrowserOpen = false;
   let activeSearchTask = null;
 
+  const chatView = document.getElementById('chatView');
   const chatMessages = document.getElementById('chatMessages');
   const typingRow = document.getElementById('typingRow');
   const typingAvatar = document.getElementById('typingAvatar');
@@ -1021,6 +1130,15 @@
   const tabSwitchLabel = document.getElementById('tabSwitchLabel');
   const browserHintText = document.getElementById('browserHintText');
   const headerSub = document.getElementById('headerSub');
+
+  function handleNextChapterClick(e) {
+    if (!NEXT_CHAPTER_URL) {
+      e.preventDefault();
+      alert('第2章のURLはこれから接続予定だ（NEXT_CHAPTER_URL を設定すると遷移できる）。');
+    } else {
+      document.getElementById('nextChapterLink').href = NEXT_CHAPTER_URL;
+    }
+  }
 
   function showInputBar(placeholderText = 'メッセージを入力') {
     actionDock.innerHTML = `
@@ -1076,11 +1194,23 @@
     scrollToBottom();
   }
 
+  function addDoorEventCard(timeLabel, soundText, descHtml) {
+    const card = document.createElement('div');
+    card.className = 'door-event-card';
+    card.innerHTML = `
+      <div class="door-event-time">${escapeHtml(timeLabel)}　玄関のドア</div>
+      <div class="door-event-sound">${escapeHtml(soundText)}</div>
+      <div class="door-event-desc">${descHtml}</div>
+    `;
+    chatMessages.insertBefore(card, typingRow);
+    scrollToBottom();
+  }
+
   function appendMessage(sender, text, options = {}) {
     const row = document.createElement('div');
-    row.className = 'msg-row' + (sender === 'ma' ? ' me' : '');
+    row.className = 'msg-row' + (sender === 'ha' ? ' me' : '');
 
-    if (sender !== 'ma') {
+    if (sender !== 'ha') {
       const av = document.createElement('div');
       av.className = 'avatar ' + CHARS[sender].cls;
       av.textContent = CHARS[sender].short;
@@ -1090,7 +1220,7 @@
     const wrap = document.createElement('div');
     wrap.className = 'msg-content-wrap';
 
-    if (sender !== 'ma') {
+    if (sender !== 'ha') {
       const nameEl = document.createElement('div');
       nameEl.className = 'sender-name';
       nameEl.textContent = CHARS[sender].name;
@@ -1154,7 +1284,7 @@
 
     const meta = document.createElement('div');
     meta.className = 'msg-meta';
-    meta.innerHTML = sender === 'ma' ? `既読 4<br>${currentTimeStr}` : `${currentTimeStr}`;
+    meta.innerHTML = sender === 'ha' ? `既読 4<br>${currentTimeStr}` : `${currentTimeStr}`;
 
     line.appendChild(bubble);
     line.appendChild(meta);
@@ -1221,7 +1351,6 @@
     if (onComplete) onComplete();
   }
 
-  // 選択肢表示（URLカード添付もサポート）
   function showChoices(choices) {
     actionDock.innerHTML = '';
     const list = document.createElement('div');
@@ -1233,7 +1362,9 @@
       btn.innerHTML = `<span>${c.label}</span><span class="choice-send-icon">送信 ▶</span>`;
       btn.onclick = () => {
         showInputBar('メッセージを入力');
-        appendMessage('ma', c.sendText || c.label, c.options || {});
+        if (c.sendToChat !== false) {
+          appendMessage('ha', c.sendText || c.label, c.options || {});
+        }
         if (c.next) c.next();
       };
       list.appendChild(btn);
@@ -1302,12 +1433,12 @@
   function scene1_Jagariko() {
     playSequence([
       { divider: '今日 19:42', time: '19:42' },
-      { s: 'na', t: 'なぁ、じゃがりこの由来知ってる？', pauseBefore: 700 },
-      { s: 'yu', t: 'じゃがりこの由来？' },
-      { s: 'ta', t: '出たよなおやの謎クイズ' },
-      { s: 'sh', t: 'じゃがいもからじゃないの？' },
-      { s: 'na', t: 'ぶっぶー！しずかペナルティ1ね！' },
-      { s: 'na', t: 'ヒント！じゃがいも+◯◯です！' }
+      { s: 'to', t: 'なぁ、じゃがりこの由来知ってる？', pauseBefore: 700 },
+      { s: 'ke', t: 'じゃがりこの由来？' },
+      { s: 'ko', t: '出たよとおるの謎クイズ' },
+      { s: 'ay', t: 'じゃがいもからじゃないの？' },
+      { s: 'to', t: 'ぶっぶー！あやかペナルティ1ね！' },
+      { s: 'to', t: 'ヒント！じゃがいも+◯◯です！' }
     ], () => {
       showChoices([
         {
@@ -1332,22 +1463,22 @@
   function scene1_AfterQuiz(isCorrect) {
     const reply = isCorrect
       ? [
-          { s: 'na', t: 'おー！まさと正解！！' },
-          { s: 'na', t: '開発者の友人の「りかこ」さんが美味しそうに食べてる姿から「じゃがりこ」になったんだよ！' }
+          { s: 'to', t: 'おー！はると正解！！' },
+          { s: 'to', t: '開発者の友人の「りかこ」さんが美味しそうに食べてる姿から「じゃがりこ」になったんだよ！' }
         ]
       : [
-          { s: 'na', t: 'ぶっぶー！まさとにもペナルティ1追加！w' },
-          { s: 'na', t: '正解は「りこ」！開発者の友人の「りかこ」さんが由来なんだよ〜' }
+          { s: 'to', t: 'ぶっぶー！はるとにもペナルティ1追加！w' },
+          { s: 'to', t: '正解は「りこ」！開発者の友人の「りかこ」さんが由来なんだよ〜' }
         ];
 
     playSequence([
       ...reply,
-      { s: 'ta', t: '謎クイズ終わった？笑', pauseBefore: 1100 },
-      { s: 'ta', t: 'そんなことよりさっき大舘クリニックの前に救急車2台止まってたよ' },
-      { s: 'yu', t: 'クリニックなんだから救急車くらい止まるんじゃない' },
-      { s: 'ta', t: 'そう思ったんだけど、すごい騒然としてたんだよ' },
-      { s: 'yu', t: '確かに大学病院ならまだしもクリニックに救急車来る？しかも2台も' },
-      { s: 'sh', t: 'ニュースとか出るんじゃない？' }
+      { s: 'ko', t: '謎クイズ終わった？笑', pauseBefore: 1100 },
+      { s: 'ko', t: 'そんなことよりさっき大舘クリニックの前に救急車2台止まってたよ' },
+      { s: 'ke', t: 'クリニックなんだから救急車くらい止まるんじゃない' },
+      { s: 'ko', t: 'そう思ったんだけど、すごい騒然としてたんだよ' },
+      { s: 'ke', t: '確かに大学病院ならまだしもクリニックに救急車来る？しかも2台も' },
+      { s: 'ay', t: 'ニュースとか出るんじゃない？' }
     ], () => {
       showChoices([
         {
@@ -1420,21 +1551,21 @@
 
   function scene2_SlasherAndNight() {
     playSequence([
-      { s: 'na', t: 'まじ！？三崎商店街の魚屋の前じゃん！' },
-      { s: 'ta', t: 'ほんとだ！それで大舘クリニックに搬送されたらしいね！' },
-      { s: 'yu', t: '商店街から一番近いのが大舘クリニックだし、あそこの先生外傷の処置が上手いって聞くもんな' },
-      { s: 'sh', t: 'えー被害者無事だといいね' },
-      { s: 'na', t: 'しかも通り魔はまだ捕まってないみたい' },
-      { s: 'ta', t: 'こわ！' },
-      { s: 'yu', t: 'みんな戸締りちゃんとしような' },
+      { s: 'to', t: 'まじ！？三崎商店街の魚屋の前じゃん！' },
+      { s: 'ko', t: 'ほんとだ！それで大舘クリニックに搬送されたらしいね！' },
+      { s: 'ke', t: '商店街から一番近いのが大舘クリニックだし、あそこの先生外傷の処置が上手いって聞くもんな' },
+      { s: 'ay', t: 'えー被害者無事だといいね' },
+      { s: 'to', t: 'しかも通り魔はまだ捕まってないみたい' },
+      { s: 'ko', t: 'こわ！' },
+      { s: 'ke', t: 'みんな戸締りちゃんとしような' },
 
       { divider: '23:21', time: '23:21' },
-      { s: 'sh', t: 'ねぇ誰か起きてる？', pauseBefore: 900 },
-      { s: 'sh', t: '誰かがドアノブガチャガチャしてる', pauseBefore: 700 },
-      { s: 'sh', t: 'まって誰かいる', pauseBefore: 650 },
-      { s: 'sh', t: '', attachment: 'peephole', pauseBefore: 800 },
-      { s: 'yu', t: '大丈夫！？絶対開けるなよ！！', pauseBefore: 700 },
-      { s: 'ta', t: 'チェーンもかけて！！', pauseBefore: 650 }
+      { s: 'ay', t: 'ねぇ誰か起きてる？', pauseBefore: 900 },
+      { s: 'ay', t: '誰かがドアノブガチャガチャしてる', pauseBefore: 700 },
+      { s: 'ay', t: 'まって誰かいる', pauseBefore: 650 },
+      { s: 'ay', t: '', attachment: 'peephole', pauseBefore: 800 },
+      { s: 'ke', t: '大丈夫！？絶対開けるなよ！！', pauseBefore: 700 },
+      { s: 'ko', t: 'チェーンもかけて！！', pauseBefore: 650 }
     ], () => {
       showChoices([
         {
@@ -1451,12 +1582,12 @@
 
   function scene2_NightAfterChoice() {
     playSequence([
-      { s: 'sh', t: 'まって怖いこと言わないで本当に' },
-      { s: 'sh', t: 'あ、もういなくなったみたい', pauseBefore: 1300 },
-      { s: 'yu', t: '待て待て！まだ絶対開けるな！' },
-      { s: 'ta', t: '1人で大丈夫？てか警察に連絡したほうがよくない？' },
-      { s: 'sh', t: 'だよね 110番してみる' },
-      { s: 'yu', t: 'なんかあったらすぐ連絡していいから' }
+      { s: 'ay', t: 'まって怖いこと言わないで本当に' },
+      { s: 'ay', t: 'あ、もういなくなったみたい', pauseBefore: 1300 },
+      { s: 'ke', t: '待て待て！まだ絶対開けるな！' },
+      { s: 'ko', t: '1人で大丈夫？てか警察に連絡したほうがよくない？' },
+      { s: 'ay', t: 'だよね 110番してみる' },
+      { s: 'ke', t: 'なんかあったらすぐ連絡していいから' }
     ], () => {
       showChoices([
         {
@@ -1474,16 +1605,16 @@
   function scene3_MorningTalisman() {
     playSequence([
       { divider: '8:05', time: '08:05' },
-      { s: 'na', t: 'しずか大丈夫だった？寝てて気づかなかった', pauseBefore: 900 },
-      { s: 'sh', t: 'あれから警察に来てもらった' },
-      { s: 'sh', t: '見回りを強化してくれるみたい' },
-      { s: 'sh', t: '怖すぎて一睡もできなかったよ' },
-      { s: 'yu', t: '見回りを強化って言ってもな、夜中にドアノブガチャガチャするなんて明らかにおかしいんだから逮捕してほしいわ' },
-      { s: 'sh', t: '警察きてドアの周りとか一緒に確認したんだけどこんなものが落ちてたんだよね' },
-      { s: 'sh', t: '', attachment: 'talisman', pauseBefore: 900 },
-      { s: 'ta', t: 'うわ、こわ、、、なにこれ、、、' },
-      { s: 'yu', t: '気持ちわる…なんて読むんだ？' },
-      { s: 'na', t: 'お…憑依…？' }
+      { s: 'to', t: 'あやか大丈夫だった？寝てて気づかなかった', pauseBefore: 900 },
+      { s: 'ay', t: 'あれから警察に来てもらった' },
+      { s: 'ay', t: '見回りを強化してくれるみたい' },
+      { s: 'ay', t: '怖すぎて一睡もできなかったよ' },
+      { s: 'ke', t: '見回りを強化って言ってもな、夜中にドアノブガチャガチャするなんて明らかにおかしいんだから逮捕してほしいわ' },
+      { s: 'ay', t: '警察きてドアの周りとか一緒に確認したんだけどこんなものが落ちてたんだよね' },
+      { s: 'ay', t: '', attachment: 'talisman', pauseBefore: 900 },
+      { s: 'ko', t: 'うわ、こわ、、、なにこれ、、、' },
+      { s: 'ke', t: '気持ちわる…なんて読むんだ？' },
+      { s: 'to', t: 'お…憑依…？' }
     ], () => {
       showChoices([
         {
@@ -1507,15 +1638,15 @@
 
   function scene3_AfterReading(picked) {
     const react = picked === 'おつかれさま'
-      ? [{ s: 'yu', t: 'たしかにおつかれさまと読めるか' }]
+      ? [{ s: 'ke', t: 'たしかにおつかれさまと読めるか' }]
       : [
-          { s: 'yu', t: 'いや、よく見たら「おつかれさま」って当て字じゃないか？' },
-          { s: 'na', t: 'あー！「お憑かれさま」ってことか！' }
+          { s: 'ke', t: 'いや、よく見たら「おつかれさま」って当て字じゃないか？' },
+          { s: 'to', t: 'あー！「お憑かれさま」ってことか！' }
         ];
 
     playSequence([
       ...react,
-      { s: 'sh', t: 'え、どういう意味だろ、なんなのこれ…' }
+      { s: 'ay', t: 'え、どういう意味だろ、なんなのこれ…' }
     ], () => {
       promptSearch({
         buttonLabel: '御憑様',
@@ -1576,23 +1707,23 @@
 
   function scene4_ExBoyfriend() {
     playSequence([
-      { s: 'sh', t: 'まって私が憑かれたってこと！？' },
-      { s: 'yu', t: 'イタズラにしてはタチが悪すぎるな' },
-      { s: 'ta', t: 'これはさすがにダメだよね' },
-      { s: 'na', t: 'しずかなんか心当たりとか無いの？' },
-      { s: 'sh', t: '心当たりなんて、、、' },
-      { s: 'sh', t: 'あっ元カレがオカルトとか好きでよくそんな話はしてたかも', pauseBefore: 1100 },
-      { s: 'yu', t: '元カレってちょっと前にフった人だよね？' },
-      { s: 'yu', t: 'フラれた腹いせに…' },
-      { s: 'na', t: 'あり得るかもね' },
-      { s: 'ta', t: '元カレと連絡取れるの？' },
-      { s: 'sh', t: '別れてから連絡とってないけど連絡先は残ってるよ' },
-      { s: 'ta', t: '試しに連絡してみたら？' },
-      { s: 'sh', t: 'ちょっとまってね' },
-      { note: '数分後' },
-      { s: 'sh', t: '既読つかないし電話も出ない', pauseBefore: 1200 },
-      { s: 'yu', t: '犯人だから焦ってシカトしてるパターンか？' },
-      { s: 'na', t: '怪しいポイント1だなぁ' }
+      { s: 'ay', t: 'まって私が憑かれたってこと！？' },
+      { s: 'ke', t: 'イタズラにしてはタチが悪すぎるな' },
+      { s: 'ko', t: 'これはさすがにダメだよね' },
+      { s: 'to', t: 'あやかなんか心当たりとか無いの？' },
+      { s: 'ay', t: '心当たりなんて、、、' },
+      { s: 'ay', t: 'あっ元カレがオカルトとか好きでよくそんな話はしてたかも', pauseBefore: 1100 },
+      { s: 'ke', t: '元カレってちょっと前にフった人だよね？' },
+      { s: 'ke', t: 'フラれた腹いせに…' },
+      { s: 'to', t: 'あり得るかもね' },
+      { s: 'ko', t: '元カレと連絡取れるの？' },
+      { s: 'ay', t: '別れてから連絡とってないけど連絡先は残ってるよ' },
+      { s: 'ko', t: '試しに連絡してみたら？' },
+      { s: 'ay', t: 'ちょっとまってね' },
+      { note: '数分後', time: '08:12' },
+      { s: 'ay', t: '既読つかないし電話も出ない', pauseBefore: 1200 },
+      { s: 'ke', t: '犯人だから焦ってシカトしてるパターンか？' },
+      { s: 'to', t: '怪しいポイント1だなぁ' }
     ], () => {
       showChoices([
         {
@@ -1609,7 +1740,7 @@
 
   function askExName() {
     playSequence([
-      { s: 'sh', t: '古澤和紀だよ' }
+      { s: 'ay', t: '古澤和紀だよ' }
     ], () => {
       promptSearch({
         buttonLabel: '古澤和紀',
@@ -1638,7 +1769,7 @@
   function completeSearch3() {
     activeSearchTask = null;
     toggleBrowser(false);
-    appendMessage('ma', 'ちょっとこのニュース見て…', {
+    appendMessage('ha', 'ちょっとこのニュース見て…', {
       urlCard: {
         domain: 'kirigaya-times.jp',
         title: '三崎商店街通り魔事件、被害者の会社員・古澤和紀さん（24）死亡',
@@ -1647,17 +1778,17 @@
     });
 
     playSequence([
-      { s: 'sh', t: 'えっ…なんで…', pauseBefore: 1100 },
-      { s: 'yu', t: 'マジかよ…', pauseBefore: 800 },
-      { s: 'ta', t: 'うわ…', pauseBefore: 700 },
-      { s: 'na', t: '待って、マジか…', pauseBefore: 800 },
-      { s: 'sh', t: 'ごめん、ちょっと落ち着いてくる…', pauseBefore: 1000 },
-      { s: 'yu', t: '…', pauseBefore: 1100 },
-      { s: 'na', t: '…', pauseBefore: 900 },
-      { s: 'ta', t: '…', pauseBefore: 900 },
-      { s: 'na', t: '犯人は元カレじゃなかった…' },
-      { s: 'yu', t: 'このニュースなんか違和感ない？' },
-      { s: 'ta', t: '違和感？よくあるニュースサイトって感じだけど' }
+      { s: 'ay', t: 'えっ…なんで…', pauseBefore: 1100 },
+      { s: 'ke', t: 'マジかよ…', pauseBefore: 800 },
+      { s: 'ko', t: 'うわ…', pauseBefore: 700 },
+      { s: 'to', t: '待って、マジか…', pauseBefore: 800 },
+      { s: 'ay', t: 'ごめん、ちょっと落ち着いてくる…', pauseBefore: 1000 },
+      { s: 'ke', t: '…', pauseBefore: 1100 },
+      { s: 'to', t: '…', pauseBefore: 900 },
+      { s: 'ko', t: '…', pauseBefore: 900 },
+      { s: 'to', t: '犯人は元カレじゃなかった…' },
+      { s: 'ke', t: 'このニュースなんか違和感ない？' },
+      { s: 'ko', t: '違和感？よくあるニュースサイトって感じだけど' }
     ], () => {
       showChoices([
         {
@@ -1674,18 +1805,18 @@
 
   function scene4_DiscrepancyWrong() {
     playSequence([
-      { s: 'yu', t: 'そこじゃなくて、搬送先の病院名だよ！' },
-      { s: 'yu', t: 'さっき見たサイトには大舘クリニックに搬送って書いてあったよな？' },
-      { s: 'ta', t: '確かに！' },
-      { s: 'na', t: '被害者が他にもいて、元カレは東村大学病院に搬送されたとか、クリニックで処置できないからあの後大学病院に搬送されたとか？' }
+      { s: 'ke', t: 'そこじゃなくて、搬送先の病院名だよ！' },
+      { s: 'ke', t: 'さっき見たサイトには大舘クリニックに搬送って書いてあったよな？' },
+      { s: 'ko', t: '確かに！' },
+      { s: 'to', t: '被害者が他にもいて、元カレは東村大学病院に搬送されたとか、クリニックで処置できないからあの後大学病院に搬送されたとか？' }
     ], () => scene4_SearchSlasherCount());
   }
 
   function scene4_Discrepancy() {
     playSequence([
-      { s: 'yu', t: 'それだ！さっき見たサイトには大舘クリニックに搬送って書いてあったよな？' },
-      { s: 'ta', t: '確かに！' },
-      { s: 'na', t: '被害者が他にもいて、元カレは東村大学病院に搬送されたとか、クリニックで処置できないからあの後大学病院に搬送されたとか？' }
+      { s: 'ke', t: 'それだ！さっき見たサイトには大舘クリニックに搬送って書いてあったよな？' },
+      { s: 'ko', t: '確かに！' },
+      { s: 'to', t: '被害者が他にもいて、元カレは東村大学病院に搬送されたとか、クリニックで処置できないからあの後大学病院に搬送されたとか？' }
     ], () => scene4_SearchSlasherCount());
   }
 
@@ -1738,15 +1869,16 @@
 
   function scene4_AfterCount() {
     playSequence([
-      { s: 'yu', t: 'だとしたら大舘クリニックから東村大学病院に搬送されたのかな' },
-      { s: 'ta', t: '多分そうじゃない？いや、そういう事にしておこう' },
-      { s: 'na', t: 'こんな時知り合いに関係者がいればな！おれらのまわりにはそんな人いないもんな' },
-      { s: 'yu', t: 'そんなドラマみたいに都合よく行かないだろ' },
-      { s: 'yu', t: 'またなんかあったら話そうぜ' }
+      { s: 'ke', t: 'だとしたら大舘クリニックから東村大学病院に搬送されたのかな' },
+      { s: 'ko', t: '多分そうじゃない？いや、そういう事にしておこう' },
+      { s: 'to', t: 'こんな時知り合いに関係者がいればな！おれらのまわりにはそんな人いないもんな' },
+      { s: 'ke', t: 'そんなドラマみたいに都合よく行かないだろ' },
+      { s: 'ke', t: 'またなんかあったら話そうぜ' }
     ], () => {
       showChoices([
         {
-          label: 'いまはしずかが落ち着くのを待つか',
+          label: 'いまはあやかも落ち着くのを待つか',
+          sendText: 'いまはあやかが落ち着くのを待つか',
           next: () => scene5_BrotherAndCult()
         },
         {
@@ -1759,13 +1891,13 @@
 
   function scene5_BrotherAndCult() {
     playSequence([
-      { divider: '15:20', time: '15:20' },
-      { s: 'sh', t: 'みんなありがとう、落ち着いてきた', pauseBefore: 900 },
-      { s: 'yu', t: 'それはよかった、無理しないようにな' },
-      { s: 'sh', t: 'それで思い出した事があるんだけど…' },
-      { s: 'na', t: 'なに、どんなこと？' },
-      { s: 'sh', t: '和紀がオカルトにハマったのって弟がきっかけみたいな事言ってたんだよね' },
-      { s: 'ta', t: '弟がいたんだ' }
+      { divider: '19:20', time: '19:20' },
+      { s: 'ay', t: 'みんなありがとう、落ち着いてきた', pauseBefore: 900 },
+      { s: 'ke', t: 'それはよかった、無理しないようにな' },
+      { s: 'ay', t: 'それで思い出した事があるんだけど…' },
+      { s: 'to', t: 'なに、どんなこと？' },
+      { s: 'ay', t: '和紀がオカルトにハマったのって弟がきっかけみたいな事言ってたんだよね' },
+      { s: 'ko', t: '弟がいたんだ' }
     ], () => {
       showChoices([
         {
@@ -1782,7 +1914,7 @@
 
   function askBrotherName() {
     playSequence([
-      { s: 'sh', t: 'たしか「よしのり」だったと思う' }
+      { s: 'ay', t: 'たしか「よしのり」だったと思う' }
     ], () => {
       promptSearch({
         buttonLabel: '古澤よしのり',
@@ -1883,16 +2015,16 @@
 
   function scene5_AfterBrotherAccount() {
     playSequence([
-      { s: 'yu', t: 'これは…' },
-      { s: 'na', t: 'かなりアレだな…' },
-      { s: 'ta', t: 'スピってるってやつ…？' },
-      { s: 'sh', t: '和紀も最初は悩んでたんだけど、弟の言う事を真に受けるようになって' },
-      { s: 'sh', t: 'それが原因で別れたってのもあるんだ' },
-      { s: 'na', t: 'そうだったのか' },
-      { s: 'yu', t: 'これ見てくれ！！' },
-      { s: 'yu', t: '良紀のsnsの投稿に「御憑様」のお札の写真' },
-      { s: 'ta', t: 'あ！！これしずかの家の玄関にあったやつと同じじゃん！！' },
-      { s: 'sh', t: 'これ！絶対同じやつだよ！' }
+      { s: 'ke', t: 'これは…' },
+      { s: 'to', t: 'かなりアレだな…' },
+      { s: 'ko', t: 'スピってるってやつ…？' },
+      { s: 'ay', t: '和紀も最初は悩んでたんだけど、弟の言う事を真に受けるようになって' },
+      { s: 'ay', t: 'それが原因で別れたってのもあるんだ' },
+      { s: 'to', t: 'そうだったのか' },
+      { s: 'ke', t: 'これ見てくれ！！' },
+      { s: 'ke', t: '良紀のsnsの投稿に「御憑様」のお札の写真' },
+      { s: 'ko', t: 'あ！！これあやかの家の玄関にあったやつと同じじゃん！！' },
+      { s: 'ay', t: 'これ！絶対同じやつだよ！' }
     ], () => {
       showChoices([
         {
@@ -1966,11 +2098,11 @@
 
   function scene6_CultAndSlasher() {
     playSequence([
-      { s: 'yu', t: 'これはやり過ぎだろ笑' },
-      { s: 'sh', t: 'じゃあうちに来たのは良紀、もしくは良紀の信者ってこと？' },
-      { s: 'ta', t: '禁后教？こんなのがこの町で流行ってたの知らなかった' },
-      { s: 'na', t: '通り魔とかも関係してるのかな' },
-      { s: 'ta', t: 'そこまでやってたらさすがに警察も黙ってなくない？' }
+      { s: 'ke', t: 'これはやり過ぎだろ笑' },
+      { s: 'ay', t: 'じゃあうちに来たのは良紀、もしくは良紀の信者ってこと？' },
+      { s: 'ko', t: '禁后教？こんなのがこの町で流行ってたの知らなかった' },
+      { s: 'to', t: '通り魔とかも関係してるのかな' },
+      { s: 'ko', t: 'そこまでやってたらさすがに警察も黙ってなくない？' }
     ], () => {
       promptSearch({
         buttonLabel: '通り魔 禁后教',
@@ -2030,12 +2162,12 @@
 
   function scene6_AfterBbsRumor() {
     playSequence([
-      { s: 'sh', t: 'なんで私がその禁后教？に狙われなきゃいけないの' },
-      { s: 'ta', t: 'しばらくは大人しくしておいたほうがよくないか？' },
-      { s: 'yu', t: 'だな、どうしても出かけたりする時は俺らが付き添うよ' },
-      { s: 'na', t: 'ごめん、ちょっと用事あるから出かけるわ！しずか、気をつけてね！' },
-      { s: 'sh', t: 'ありがとう、いってらっしゃい' },
-      { s: 'yu', t: 'ところで通り魔の犯人って捕まったのかな？続報出てたりする？' }
+      { s: 'ay', t: 'なんで私がその禁后教？に狙われなきゃいけないの' },
+      { s: 'ko', t: 'しばらくは大人しくしておいたほうがよくないか？' },
+      { s: 'ke', t: 'だな、どうしても出かけたりする時は俺らが付き添うよ' },
+      { s: 'to', t: 'ごめん、ちょっと用事あるから出かけるわ！あやか、気をつけてね！' },
+      { s: 'ay', t: 'ありがとう、いってらっしゃい' },
+      { s: 'ke', t: 'ところで通り魔の犯人って捕まったのかな？続報出てたりする？' }
     ], () => {
       promptSearch({
         buttonLabel: '通り魔 続報',
@@ -2087,11 +2219,11 @@
 
   function scene6_DetectivePlayAndQuiz2() {
     playSequence([
-      { s: 'yu', t: '当然だけど禁后教については触れられてないな' },
-      { s: 'ta', t: '犯人の足取りも不明…' },
-      { s: 'ta', t: 'もしかしてこの事件の最前線にいるのって俺らなんじゃない？' },
-      { s: 'ta', t: 'だってしずかの件もあるし、真相に近づいて来てる感覚しない！？' },
-      { s: 'sh', t: 'ちょっと…本当に怖いんだよ？' }
+      { s: 'ke', t: '当然だけど禁后教については触れられてないな' },
+      { s: 'ko', t: '犯人の足取りも不明…' },
+      { s: 'ko', t: 'もしかしてこの事件の最前線にいるのって俺らなんじゃない？' },
+      { s: 'ko', t: 'だってあやかの件もあるし、真相に近づいて来てる感覚しない！？' },
+      { s: 'ay', t: 'ちょっと…本当に怖いんだよ？' }
     ], () => {
       showChoices([
         {
@@ -2099,7 +2231,7 @@
           next: () => scene6_DetectiveStep2()
         },
         {
-          label: 'おい、しずかが本気で怖がってるだろ',
+          label: 'おい、あやかが本気で怖がってるだろ',
           next: () => scene6_DetectiveStep2()
         }
       ]);
@@ -2108,11 +2240,11 @@
 
   function scene6_DetectiveStep2() {
     playSequence([
-      { s: 'ta', t: 'ごめんって、でも実際そうだと思うんだけどな' },
-      { s: 'yu', t: '確かにやり過ぎかもしれないけど、真実に一番近いのは俺たちかもしれないな' },
-      { s: 'sh', t: 'ゆうじまで…' },
-      { s: 'yu', t: 'それに、通り魔の犯人を捕まえたらしずかの身の安全の確保にも繋がらないか？' },
-      { s: 'ta', t: 'だよな！？警察はパトロールの強化しかしてくれないし、俺たちで犯人捕まえるのが一番早いと思う！' }
+      { s: 'ko', t: 'ごめんって、でも実際そうだと思うんだけどな' },
+      { s: 'ke', t: '確かにやり過ぎかもしれないけど、真実に一番近いのは俺たちかもしれないな' },
+      { s: 'ay', t: 'けんたまでも…' },
+      { s: 'ke', t: 'それに、通り魔の犯人を捕まえたらしあやかの身の安全の確保にも繋がらないか？', },
+      { s: 'ko', t: 'だよな！？警察はパトロールの強化しかしてくれないし、俺たちで犯人捕まえるのが一番早いと思う！' }
     ], () => {
       showChoices([
         {
@@ -2129,36 +2261,36 @@
 
   function scene6_DetectiveStep3() {
     playSequence([
-      { s: 'sh', t: 'とか言ってるけど内心ワクワクしてるでしょ？' },
-      { s: 'ta', t: 'バレた？w' },
-      { s: 'yu', t: 'い、いや！俺たちは仲間のピンチに立ち上がってるんだ！なぁ？まさと！' }
+      { s: 'ay', t: 'とか言ってるけど内心ワクワクしてるでしょ？' },
+      { s: 'ko', t: 'バレた？w' },
+      { s: 'ke', t: 'い、いや！俺たちは仲間のピンチに立ち上がってるんだ！なぁ？はると！' }
     ], () => {
       showChoices([
         {
           label: 'う、うん',
-          next: () => scene6_NaoyaReturns()
+          next: () => scene6_ToruReturns()
         },
         {
           label: 'ま、まぁな…',
-          next: () => scene6_NaoyaReturns()
+          next: () => scene6_ToruReturns()
         }
       ]);
     });
   }
 
-  function scene6_NaoyaReturns() {
+  function scene6_ToruReturns() {
     playSequence([
-      { s: 'na', t: 'ただいまー！', pauseBefore: 1100 },
-      { s: 'yu', t: 'はや！用事もう終わったの？' },
-      { s: 'na', t: 'うん、軽い用事だったから！' },
-      { s: 'na', t: 'それよりもまたクイズ出していい？' },
-      { s: 'ta', t: '出たー！なおや謎クイズ！w' },
-      { s: 'na', t: 'ではいきます！某ハンバーガーチェーン店で使われてると噂になったのはなんの肉でしょう！' },
-      { s: 'yu', t: 'またベタな…' },
-      { s: 'ta', t: 'うわ、なんだっけそれ！足が4本のニワトリじゃない！？' },
-      { s: 'na', t: 'ぶっぶー！たつひろペナルティ1追加！' },
-      { s: 'na', t: 'ヒントは虫系です！' },
-      { s: 'sh', t: 'ねぇ私いまご飯食べてるんだけど…' }
+      { s: 'to', t: 'ただいまー！', pauseBefore: 1100 },
+      { s: 'ke', t: 'はや！用事もう終わったの？' },
+      { s: 'to', t: 'うん、軽い用事だったから！' },
+      { s: 'to', t: 'それよりもまたクイズ出していい？' },
+      { s: 'ko', t: '出たー！とおる謎クイズ！w' },
+      { s: 'to', t: 'ではいきます！某ハンバーガーチェーン店で使われてると噂になったのはなんの肉でしょう！' },
+      { s: 'ke', t: 'またベタな…' },
+      { s: 'ko', t: 'うわ、なんだっけそれ！足が4本のニワトリじゃない！？' },
+      { s: 'to', t: 'ぶっぶー！こうすけペナルティ1追加！' },
+      { s: 'to', t: 'ヒントは虫系です！' },
+      { s: 'ay', t: 'ねぇ私いまご飯食べてるんだけど…' }
     ], () => {
       showChoices([
         {
@@ -2182,18 +2314,18 @@
 
   function scene6_AfterQuiz2(isCorrect) {
     const react = isCorrect
-      ? [{ s: 'na', t: '正解！さすがまさと！' }]
-      : [{ s: 'na', t: 'ぶっぶー！正解は「みみず」でしたー！' }];
+      ? [{ s: 'to', t: '正解！さすがはると！' }]
+      : [{ s: 'to', t: 'ぶっぶー！正解は「みみず」でしたー！' }];
 
     playSequence([
       ...react,
-      { s: 'ta', t: 'はい、謎クイズ終了なw' },
-      { s: 'yu', t: 'なおや意外とこういうクイズとか都市伝説系の話好きだよな笑' },
-      { s: 'sh', t: 'なんだっけこの前言ってた話！' },
-      { s: 'na', t: 'どれだろ？偽の警官？' },
-      { s: 'sh', t: 'それそれ！あの話聞いたあと怖くてしばらく部屋明るくしないと寝れなかったんだけど！笑' },
-      { s: 'na', t: 'ごめんごめんw' },
-      { s: 'ta', t: 'どんな話だっけ？' }
+      { s: 'ko', t: 'はい、謎クイズ終了なw' },
+      { s: 'ke', t: 'とおる意外とこういうクイズとか都市伝説系の話好きだよな笑' },
+      { s: 'ay', t: 'なんだっけこの前言ってた話！' },
+      { s: 'to', t: 'どれだろ？偽の警官？' },
+      { s: 'ay', t: 'それそれ！あの話聞いたあと怖くてしばらく部屋明るくしないと寝れなかったんだけど！笑' },
+      { s: 'to', t: 'ごめんごめんw' },
+      { s: 'ko', t: 'どんな話だっけ？' }
     ], () => {
       promptSearch({
         buttonLabel: '偽の警官',
@@ -2253,21 +2385,22 @@
 
   function scene6_AfterFakeCop() {
     playSequence([
-      { s: 'yu', t: 'そうそう、そんな話だったな' },
-      { s: 'ta', t: 'あ、そういえば商店街の事件現場の近く通ったら警察に話しかけられたの思い出した' },
-      { s: 'yu', t: 'このタイミングで思い出す？笑' },
-      { s: 'sh', t: 'どんなこと聞かれたの？' },
-      { s: 'ta', t: '通り魔事件のことを聞かれたよ' },
-      { s: 'ta', t: '逃げる犯人を見なかったか〜とか' },
-      { s: 'ta', t: 'あっもちろんしずかの家に誰か来たこととかお札のことは何も話してないよ！' },
-      { s: 'ta', t: 'だってこれは俺たちが解決するヤマだからな…！' },
-      { s: 'sh', t: '…' },
-      { s: 'yu', t: 'いっそ話してくれてよかったのに' },
-      { s: 'na', t: '間違いないw' },
-      { s: 'yu', t: 'そろそろ寝るか、おやすみ' },
-      { s: 'na', t: 'おやすみー！', pauseBefore: 550 },
-      { s: 'sh', t: 'おやすみなさい', pauseBefore: 550 },
-      { s: 'ta', t: 'おやすみ！', pauseBefore: 550 }
+      { s: 'ke', t: 'そうそう、そんな話だったな' },
+      { s: 'ko', t: 'あ、そういえば商店街の事件現場の近く通ったら警察に話しかけられたの思い出した' },
+      { s: 'ke', t: 'このタイミングで思い出す？笑' },
+      { s: 'ay', t: 'どんなこと聞かれたの？' },
+      { s: 'ko', t: '通り魔事件のことを聞かれたよ' },
+      { s: 'ko', t: '逃げる犯人を見なかったか〜とか' },
+      { s: 'ko', t: 'あっもちろんあやかの家に誰か来たこととかお札のことは何も話してないよ！' },
+      { s: 'ko', t: 'だってこれは俺たちが解決するヤマだからな…！' },
+      { s: 'ay', t: '…' },
+      { s: 'ke', t: 'いっそ話してくれてよかったのに' },
+      { s: 'to', t: '間違いないw' },
+      { divider: '23:54', time: '23:54' },
+      { s: 'ke', t: 'そろそろ寝るか、おやすみ' },
+      { s: 'to', t: 'おやすみー！', pauseBefore: 550 },
+      { s: 'ay', t: 'おやすみなさい', pauseBefore: 550 },
+      { s: 'ko', t: 'おやすみ！', pauseBefore: 550 }
     ], () => {
       showChoices([
         {
@@ -2284,13 +2417,13 @@
 
   function scene7_SaruYume() {
     playSequence([
-      { divider: '9:10', time: '09:10' },
-      { s: 'ta', t: 'みんなおはよう', pauseBefore: 900 },
-      { s: 'ta', t: 'めちゃくちゃ怖い夢見たんだけど' },
-      { s: 'yu', t: 'なに、どんな夢？' },
-      { s: 'ta', t: '夢の中でジェットコースター？みたいな電車みたいなやつに乗ってるんだけどアナウンスで「次は活け作り〜」とか言ったと思ったら一番後ろの乗客が小人に八つ裂きにされて…' },
-      { s: 'na', t: 'え！！待ってそれ猿夢じゃない！？' },
-      { s: 'sh', t: '猿夢？' }
+      { divider: '翌日 09:10', time: '09:10' },
+      { s: 'ko', t: 'みんなおはよう', pauseBefore: 900 },
+      { s: 'ko', t: 'めちゃくちゃ怖い夢見たんだけど' },
+      { s: 'ke', t: 'なに、どんな夢？' },
+      { s: 'ko', t: '夢の中でジェットコースター？みたいな電車みたいなやつに乗ってるんだけどアナウンスで「次は活け作り〜」とか言ったと思ったら一番後ろの乗客が小人に八つ裂きにされて…' },
+      { s: 'to', t: 'え！！待ってそれ猿夢じゃない！？' },
+      { s: 'ay', t: '猿夢？' }
     ], () => {
       promptSearch({
         buttonLabel: '猿夢',
@@ -2350,43 +2483,43 @@
 
   function scene7_AfterSaruYume() {
     playSequence([
-      { s: 'yu', t: 'え、これを見たってこと！？' },
-      { s: 'ta', t: 'うん、ほぼこの内容通りの夢だった' },
-      { s: 'na', t: 'まじかよ！！本当に猿夢みるんだ！！' },
-      { s: 'yu', t: 'なんでテンション上がってんだよこいつ' },
-      { s: 'na', t: '猿夢なんて都市伝説界ではレジェンド級の話なんだよ！' },
-      { s: 'sh', t: 'なにその都市伝説界って笑' },
-      { s: 'sh', t: 'たつひろ体調は？' },
-      { s: 'ta', t: 'まぁ気分は悪いけど特に異変もないから大丈夫そうだよ、ありがとう' },
-      { s: 'na', t: 'なぁまたクイズいいか？' }
+      { s: 'ke', t: 'え、これを見たってこと！？' },
+      { s: 'ko', t: 'うん、ほぼこの内容通りの夢だった' },
+      { s: 'to', t: 'まじかよ！！本当に猿夢みるんだ！！' },
+      { s: 'ke', t: 'なんでテンション上がってんだよこいつ' },
+      { s: 'to', t: '猿夢なんて都市伝説界ではレジェンド級の話なんだよ！' },
+      { s: 'ay', t: 'なにその都市伝説界って笑' },
+      { s: 'ay', t: 'こうすけ体調は？' },
+      { s: 'ko', t: 'まぁ気分は悪いけど特に異変もないから大丈夫そうだよ、ありがとう' },
+      { s: 'to', t: 'なぁまたクイズいいか？' }
     ], () => {
       showChoices([
         {
           label: '今はやめときなよ',
           next: () => {
             playSequence([
-              { s: 'na', t: 'うん、そうだな。また後で落ち着いた時に出すよ' }
-            ], () => scene8_BreakingNewsAndEnding());
+              { s: 'to', t: 'うん、そうだな。また後で落ち着いた時に出すよ' }
+            ], () => scene8_BreakingNewsAndResolution());
           }
         },
         {
           label: 'もう少し落ち着いてからにしな',
           next: () => {
             playSequence([
-              { s: 'na', t: 'うん、そうだな。また後で落ち着いた時に出すよ' }
-            ], () => scene8_BreakingNewsAndEnding());
+              { s: 'to', t: 'うん、そうだな。また後で落ち着いた時に出すよ' }
+            ], () => scene8_BreakingNewsAndResolution());
           }
         }
       ]);
     });
   }
 
-  function scene8_BreakingNewsAndEnding() {
+  function scene8_BreakingNewsAndResolution() {
     playSequence([
       { divider: '13:15', time: '13:15' },
-      { s: 'yu', t: 'おい、これ見ろ！！', pauseBefore: 1000 },
+      { s: 'ke', t: 'おい、これ見ろ！！', pauseBefore: 1000 },
       {
-        s: 'yu',
+        s: 'ke',
         t: '速報出てる！！',
         urlCard: {
           domain: 'kirigaya-times.jp',
@@ -2395,12 +2528,12 @@
           onClick: () => openBreakingNews()
         }
       },
-      { s: 'ta', t: 'え、なに！？', pauseBefore: 700 }
+      { s: 'ko', t: 'え、なに！？', pauseBefore: 700 }
     ], () => {
       actionDock.innerHTML = '';
       const btn = document.createElement('button');
       btn.className = 'search-prompt-btn';
-      btn.innerHTML = '📰 ゆうじが貼った速報ニュースを開く';
+      btn.innerHTML = '📰 けんたが貼った速報ニュースを開く';
       btn.onclick = () => openBreakingNews();
       actionDock.appendChild(btn);
     });
@@ -2443,70 +2576,215 @@
     ]);
   }
 
-  // 説明口調をなくした、自然なリアクション
   function scene8_FinalConversation() {
     playSequence([
-      { s: 'sh', t: 'え……じゃあ、夜中にドアノブ回したのも、お札置いたのも、良紀だったの……？' },
-      { s: 'ta', t: 'マジかよ……そういうことだったのか……' },
-      { s: 'yu', t: '……だな。俺らが勝手に深読みして騒いでただけだったみたいだな' },
-      { s: 'sh', t: 'なんか……怖かったけど、霊とか呪いじゃなくて本当によかった……' }
+      { s: 'ay', t: 'え……じゃあ、夜中にドアノブ回したのも、お札置いたのも、良紀だったの……？' },
+      { s: 'ko', t: 'マジかよ……そういうことだったのか……' },
+      { s: 'ke', t: '……だな。俺らが勝手に深読みして騒いでただけだったみたいだな' },
+      { s: 'ay', t: 'なんか……怖かったけど、霊とか呪いじゃなくて本当によかった……' }
     ], () => {
       showChoices([
         {
           label: '日常に戻れてよかったな',
-          next: () => scene8_NaoyaFinalQuiz()
+          next: () => scene8_ToruFinalQuiz()
         },
         {
           label: 'ほんと、おつかれさま、だな',
-          next: () => scene8_NaoyaFinalQuiz()
+          next: () => scene8_ToruFinalQuiz()
         }
       ]);
     });
   }
 
-  function scene8_NaoyaFinalQuiz() {
+  function scene8_ToruFinalQuiz() {
     playSequence([
-      { s: 'yu', t: 'だな。これでようやく普通の日常に戻れるわ' },
-      { s: 'na', t: 'よし！じゃあ空気も落ち着いたところで、さっき保留にしてたクイズ出していい！？', pauseBefore: 1100 },
-      { s: 'ta', t: 'お前この流れで出すのかよ！w' },
-      { s: 'sh', t: 'あはは、もう通常運転だね' },
-      { s: 'yu', t: 'ほんと懲りないなこいつは' },
-      { s: 'na', t: 'では問題！日本で一番多い名字は「佐藤」ですが、2番目に多い名字は何でしょう！' }
+      { s: 'ke', t: 'だな。これでようやく普通の日常に戻れるわ' },
+      { s: 'to', t: 'よし！じゃあ空気も落ち着いたところで、さっき保留にしてたクイズ出していい！？', pauseBefore: 1100 },
+      { s: 'ko', t: 'お前この流れで出すのかよ！w' },
+      { s: 'ay', t: 'あはは、もう通常運転だね' },
+      { s: 'ke', t: 'ほんと懲りないなこいつは' },
+      { s: 'to', t: 'では問題！日本で一番多い名字は「佐藤」ですが、2番目に多い名字は何でしょう！' }
     ], () => {
       showChoices([
         {
           label: '鈴木',
           sendText: '鈴木！2番目は鈴木だろ！',
-          next: () => scene8_Closing(true)
+          next: () => scene8_AfterQuiz3(true)
         },
         {
           label: '高橋',
           sendText: '高橋じゃない？',
-          next: () => scene8_Closing(false)
+          next: () => scene8_AfterQuiz3(false)
         },
         {
           label: '田中',
           sendText: '田中！',
-          next: () => scene8_Closing(false)
+          next: () => scene8_AfterQuiz3(false)
         }
       ]);
     });
   }
 
-  function scene8_Closing(isCorrect) {
+  function scene8_AfterQuiz3(isCorrect) {
     const react = isCorrect
-      ? [{ s: 'na', t: '大正解！！まさとクイズ王になれるよ！！' }]
-      : [{ s: 'na', t: 'ぶっぶー！正解は「鈴木」でしたー！やっぱクイズ楽しいわ！' }];
+      ? [{ s: 'to', t: '大正解！！はるとクイズ王になれるよ！！' }]
+      : [{ s: 'to', t: 'ぶっぶー！正解は「鈴木」でしたー！やっぱクイズ楽しいわ！' }];
 
     playSequence([
       ...react,
-      { s: 'ta', t: '平和すぎるだろw' },
-      { s: 'sh', t: 'みんな、いろいろありがとうね！' },
-      { s: 'yu', t: 'おう、それじゃまたな！' }
-    ], async () => {
-      await sleep(1800);
-      document.getElementById('endingScreen').classList.remove('hidden');
+      { s: 'ko', t: '平和すぎるだろw' },
+      { s: 'ay', t: 'みんな、いろいろありがとうね！' },
+      { s: 'ke', t: 'おう、それじゃまたな！' }
+    ], () => scene9_2250AmbulanceAnomaly());
+  }
+
+  // ==========================================
+  // 22:50 違和感 〜 深夜3:09 投函 〜 翌朝8:10 〜 第1章 完
+  // ==========================================
+
+  function scene9_2250AmbulanceAnomaly() {
+    playSequence([
+      { note: '数時間後', time: '22:50' },
+      { divider: '22:50', time: '22:50' },
+      { s: 'ke', t: 'ってかさ、クリニックには救急車2台あったんじゃなかった？', pauseBefore: 1100 },
+      { s: 'ko', t: 'あ、確かに' },
+      { s: 'to', t: 'そういえばニュースサイトにも兄は大学病院、弟はクリニックって書いてあったよな…？' },
+      { s: 'ay', t: 'え、どういうこと…' }
+    ], () => {
+      showChoices([
+        {
+          label: '……まだこの謎は終わってないのかも',
+          next: () => scene10_MidnightDoorPost()
+        },
+        {
+          label: '……なんか、嫌な引っかかりが残るな',
+          next: () => scene10_MidnightDoorPost()
+        }
+      ]);
     });
+  }
+
+  async function scene10_MidnightDoorPost() {
+    currentTimeStr = '03:09';
+    showInputBar('……');
+    await sleep(900 * speedMultiplier);
+    chatView.classList.add('midnight-mode');
+    addTimeDivider('深夜 3:09');
+    await sleep(750 * speedMultiplier);
+
+    addDoorEventCard(
+      '深夜 3:09',
+      'ゴトン',
+      '玄関のドア。<br>はるとの家のドアポストに、何かが投函される。<br>それは誰のものかわからないスマホ。<br>画面ロックはされていない。'
+    );
+
+    await sleep(900 * speedMultiplier);
+
+    showChoices([
+      {
+        label: '（……なんだ、このスマホ）',
+        sendToChat: false,
+        next: () => scene11_NextMorning()
+      },
+      {
+        label: '（画面ロックはかかってない……でも、誰のものだ？）',
+        sendToChat: false,
+        next: () => scene11_NextMorning()
+      }
+    ]);
+  }
+
+  function scene11_NextMorning() {
+    chatView.classList.remove('midnight-mode');
+    currentTimeStr = '08:10';
+    addTimeDivider('翌朝 08:10');
+
+    showChoices([
+      {
+        label: 'みんな聞いてくれ',
+        next: () => scene11_Step2()
+      },
+      {
+        label: 'ちょっと朝からヤバいことが起きた',
+        next: () => scene11_Step2()
+      }
+    ]);
+  }
+
+  function scene11_Step2() {
+    showChoices([
+      {
+        label: '朝起きたらうちのポストにスマホが投函されてた',
+        next: () => scene11_Step3()
+      },
+      {
+        label: '起きたら玄関のポストに知らないスマホが入ってた',
+        next: () => scene11_Step3()
+      }
+    ]);
+  }
+
+  function scene11_Step3() {
+    playSequence([
+      { s: 'ke', t: 'スマホ？' },
+      { s: 'to', t: 'どゆこと？' }
+    ], () => {
+      showChoices([
+        {
+          label: '誰のものかも、誰が投函したのかもわからない',
+          next: () => scene11_Step4()
+        },
+        {
+          label: '心当たりがまったくないんだ',
+          next: () => scene11_Step4()
+        }
+      ]);
+    });
+  }
+
+  function scene11_Step4() {
+    showChoices([
+      {
+        label: '画面ロックはかかってないのに、中のアプリとか機能に全部ロックがかかってて…',
+        next: () => scene11_Step5()
+      },
+      {
+        label: 'ホーム画面は開くのに、アプリや機能に個別のロックがかかってるんだ',
+        next: () => scene11_Step5()
+      }
+    ]);
+  }
+
+  function scene11_Step5() {
+    showChoices([
+      {
+        label: 'でも、偶然じゃない気がする',
+        next: () => scene11_Step6()
+      },
+      {
+        label: 'たまたま落ちたものとは思えない',
+        next: () => scene11_Step6()
+      }
+    ]);
+  }
+
+  function scene11_Step6() {
+    showChoices([
+      {
+        label: '何者かが意思を持って投函してる気がする…',
+        next: () => finishChapter1()
+      },
+      {
+        label: '誰かが俺にこれを見せるために投函した気がする…',
+        next: () => finishChapter1()
+      }
+    ]);
+  }
+
+  async function finishChapter1() {
+    showInputBar('第1章 完');
+    await sleep(1400);
+    document.getElementById('chapter1EndScreen').classList.remove('hidden');
   }
 </script>
 </body>
