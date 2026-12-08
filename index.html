@@ -1,0 +1,2513 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>トーク</title>
+<style>
+  :root {
+    --bg-chat: #7494c0;
+    --header-bg: #242d3c;
+    --bubble-other: #ffffff;
+    --bubble-me: #8de055;
+    --text-dark: #1e242b;
+    --browser-bg: #f4f6f9;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    background: #11161d;
+    color: var(--text-dark);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .phone-shell {
+    width: 100%;
+    max-width: 440px;
+    height: 100vh;
+    max-height: 880px;
+    background: var(--bg-chat);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+  }
+
+  @media (min-width: 480px) {
+    .phone-shell {
+      height: 92vh;
+      border-radius: 28px;
+      border: 6px solid #2b3340;
+    }
+  }
+
+  /* ヘッダー */
+  .app-header {
+    background: var(--header-bg);
+    color: #fff;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .room-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .room-sub {
+    font-size: 11px;
+    color: #9fb0c7;
+    margin-top: 1px;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .speed-btn {
+    background: rgba(255,255,255,0.12);
+    color: #dbe6f5;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 14px;
+    padding: 4px 9px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .tab-switch-btn {
+    background: #334155;
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.2s;
+  }
+
+  .tab-switch-btn.highlight {
+    background: #2b7de9;
+    animation: pulseBtn 1.5s infinite;
+  }
+
+  @keyframes pulseBtn {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(43, 125, 233, 0.7); }
+    50% { box-shadow: 0 0 0 7px rgba(43, 125, 233, 0); }
+  }
+
+  .badge-dot {
+    width: 8px;
+    height: 8px;
+    background: #ff4757;
+    border-radius: 50%;
+    display: none;
+  }
+
+  .badge-dot.active {
+    display: inline-block;
+  }
+
+  /* メインビュー切り替え */
+  .view-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chat-view {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg-chat);
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 12px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scroll-behavior: smooth;
+  }
+
+  .time-divider {
+    align-self: center;
+    background: rgba(24, 34, 48, 0.42);
+    color: #eef4fc;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    margin: 8px 0 4px;
+    letter-spacing: 0.04em;
+  }
+
+  .system-note {
+    align-self: center;
+    background: rgba(0, 0, 0, 0.25);
+    color: #e2e8f0;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 8px;
+    margin: 2px 0;
+  }
+
+  .msg-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: 88%;
+    animation: msgPop 0.22s ease-out;
+  }
+
+  @keyframes msgPop {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg-row.me {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+  }
+
+  .av-yu { background: #3b82f6; }
+  .av-na { background: #f59e0b; }
+  .av-ta { background: #10b981; }
+  .av-sh { background: #ec4899; }
+
+  .msg-content-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sender-name {
+    font-size: 11px;
+    color: #eef4fc;
+    margin-bottom: 3px;
+    margin-left: 2px;
+    font-weight: 600;
+  }
+
+  .bubble-line {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+  }
+
+  .msg-row.me .bubble-line {
+    flex-direction: row-reverse;
+  }
+
+  .bubble {
+    background: var(--bubble-other);
+    color: var(--text-dark);
+    padding: 9px 13px;
+    border-radius: 16px;
+    border-top-left-radius: 4px;
+    font-size: 14px;
+    line-height: 1.5;
+    word-break: break-word;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    position: relative;
+  }
+
+  .msg-row.me .bubble {
+    background: var(--bubble-me);
+    border-top-left-radius: 16px;
+    border-top-right-radius: 4px;
+  }
+
+  .msg-meta {
+    font-size: 10px;
+    color: #e2ecf7;
+    white-space: nowrap;
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+
+  .msg-row.me .msg-meta {
+    text-align: right;
+  }
+
+  .url-card {
+    margin-top: 6px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 3px solid #2b7de9;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: #1e40af;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .url-card:hover {
+    background: #eef2f7;
+  }
+
+  .url-card-domain {
+    font-size: 10px;
+    color: #64748b;
+    margin-bottom: 2px;
+  }
+
+  .url-card-title {
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 2px;
+    line-height: 1.35;
+  }
+
+  .url-card-sub {
+    font-size: 11px;
+    color: #475569;
+    line-height: 1.35;
+  }
+
+  .attachment-box {
+    margin-top: 4px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid rgba(0,0,0,0.15);
+    width: 210px;
+    background: #0b0e14;
+  }
+
+  .peephole-scene {
+    width: 100%;
+    height: 190px;
+    background: radial-gradient(circle at center, #252b36 0%, #0d1017 62%, #000 72%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .peephole-figure {
+    width: 86px;
+    height: 145px;
+    position: relative;
+    margin-top: 22px;
+    filter: blur(0.6px);
+  }
+
+  .peephole-head {
+    width: 44px;
+    height: 52px;
+    background: #07090d;
+    border-radius: 50% 50% 45% 45%;
+    margin: 0 auto;
+    box-shadow: 0 0 12px rgba(255,255,255,0.08);
+  }
+
+  .peephole-body {
+    width: 86px;
+    height: 92px;
+    background: #06080b;
+    border-radius: 36px 36px 0 0;
+    margin-top: 4px;
+  }
+
+  .peephole-caption {
+    background: rgba(0,0,0,0.75);
+    color: #cbd5e1;
+    font-size: 10px;
+    padding: 4px 8px;
+    text-align: center;
+  }
+
+  .talisman-scene {
+    width: 100%;
+    height: 210px;
+    background: #2c2623;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .talisman-paper {
+    width: 74px;
+    height: 176px;
+    background: linear-gradient(180deg, #f3ebd9 0%, #e5d7bd 100%);
+    border: 1px solid #b5a486;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 6px;
+    position: relative;
+  }
+
+  .talisman-border {
+    border: 1.5px solid #8c2626;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .talisman-char {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: #161414;
+    line-height: 1.15;
+    letter-spacing: 0.05em;
+  }
+
+  .talisman-stamp {
+    width: 18px;
+    height: 18px;
+    border: 1px solid #b91c1c;
+    color: #b91c1c;
+    font-size: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 4px;
+    opacity: 0.8;
+  }
+
+  .talisman-caption {
+    background: rgba(0,0,0,0.75);
+    color: #cbd5e1;
+    font-size: 10px;
+    padding: 4px 8px;
+    text-align: center;
+  }
+
+  /* 入力中インジケーター */
+  .typing-indicator-row {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 4px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .typing-indicator-row.active {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .typing-bubble {
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 16px;
+    border-top-left-radius: 4px;
+    padding: 8px 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+  }
+
+  .typing-label {
+    font-size: 12px;
+    color: #475569;
+    font-weight: 600;
+  }
+
+  .typing-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .typing-dots span {
+    width: 6px;
+    height: 6px;
+    background: #64748b;
+    border-radius: 50%;
+    display: inline-block;
+    animation: dotBounce 1.3s infinite ease-in-out;
+  }
+
+  .typing-dots span:nth-child(1) { animation-delay: 0s; }
+  .typing-dots span:nth-child(2) { animation-delay: 0.22s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.44s; }
+
+  @keyframes dotBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* 下部アクション・入力欄エリア */
+  .action-dock {
+    background: #f1f4f8;
+    border-top: 1px solid #d4dde8;
+    padding: 9px 12px 13px;
+    flex-shrink: 0;
+    z-index: 15;
+  }
+
+  .input-bar-mock {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-field-mock {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 20px;
+    padding: 9px 14px;
+    font-size: 13px;
+    color: #94a3b8;
+    user-select: none;
+  }
+
+  .send-btn-mock {
+    background: #cbd5e1;
+    color: #ffffff;
+    border: none;
+    border-radius: 18px;
+    padding: 9px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .choice-btn {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1e293b;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .choice-btn:hover, .choice-btn:active {
+    background: #e8f5e0;
+    border-color: #65b832;
+    transform: translateY(-1px);
+  }
+
+  .choice-send-icon {
+    color: #52a322;
+    font-size: 12px;
+    font-weight: 700;
+    margin-left: 8px;
+    flex-shrink: 0;
+  }
+
+  .search-prompt-btn {
+    width: 100%;
+    background: #2b7de9;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 3px 10px rgba(43, 125, 233, 0.35);
+  }
+
+  /* ブラウザ画面 */
+  .browser-view {
+    position: absolute;
+    inset: 0;
+    background: var(--browser-bg);
+    display: none;
+    flex-direction: column;
+    z-index: 30;
+  }
+
+  .browser-view.active {
+    display: flex;
+  }
+
+  .browser-bar {
+    background: #fff;
+    padding: 10px 12px;
+    border-bottom: 1px solid #cbd5e1;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .search-input-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background: #f1f5f9;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 20px;
+    padding: 6px 12px;
+  }
+
+  .search-input-wrap:focus-within {
+    border-color: #2b7de9;
+    background: #fff;
+  }
+
+  .search-input {
+    border: none;
+    background: transparent;
+    width: 100%;
+    font-size: 14px;
+    color: #0f172a;
+    outline: none;
+  }
+
+  .search-go-btn {
+    background: #2b7de9;
+    color: #fff;
+    border: none;
+    border-radius: 18px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .browser-hint-bar {
+    background: #e0edff;
+    color: #1e40af;
+    font-size: 12px;
+    padding: 7px 12px;
+    border-bottom: 1px solid #bfdbfe;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .browser-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+  }
+
+  .search-meta-count {
+    font-size: 11px;
+    color: #64748b;
+    margin-bottom: 10px;
+  }
+
+  .search-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 13px 14px;
+    margin-bottom: 10px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  .search-card.clickable {
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .search-card.clickable:hover {
+    border-color: #2b7de9;
+    box-shadow: 0 2px 8px rgba(43, 125, 233, 0.12);
+  }
+
+  .site-header-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .site-favicon {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background: #e2e8f0;
+    color: #334155;
+    font-size: 10px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .site-url {
+    font-size: 11px;
+    color: #475569;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .site-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1a0dab;
+    margin-bottom: 5px;
+    line-height: 1.35;
+  }
+
+  .site-body {
+    font-size: 13px;
+    line-height: 1.65;
+    color: #334155;
+  }
+
+  .news-article {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid #cbd5e1;
+  }
+
+  .news-outlet {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .news-tag {
+    display: inline-block;
+    background: #dc2626;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+
+  .news-headline {
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.45;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 8px;
+  }
+
+  .news-date {
+    font-size: 11px;
+    color: #64748b;
+    margin-bottom: 12px;
+  }
+
+  .news-related {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 11.5px;
+    color: #64748b;
+  }
+
+  .bbs-thread {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+
+  .bbs-board-bar {
+    font-size: 10.5px;
+    color: #64748b;
+    margin-bottom: 4px;
+  }
+
+  .bbs-thread-title {
+    font-weight: 800;
+    font-size: 14.5px;
+    margin-bottom: 10px;
+    color: #b91c1c;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 6px;
+  }
+
+  .bbs-post {
+    padding: 8px 0;
+    border-bottom: 1px dashed #cbd5e1;
+  }
+
+  .bbs-post:last-child {
+    border-bottom: none;
+  }
+
+  .bbs-head {
+    font-size: 11px;
+    color: #15803d;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+
+  .sns-profile {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  .sns-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .sns-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #1e1b4b;
+    color: #e0e7ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+  }
+
+  .sns-bio {
+    background: #f1f5f9;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #312e81;
+    margin-bottom: 12px;
+  }
+
+  .sns-post-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 8px;
+    background: #fafafa;
+  }
+
+  .share-to-chat-btn {
+    width: 100%;
+    margin-top: 12px;
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* スタート・終わり画面 */
+  .overlay-screen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #161d29 0%, #0d1117 100%);
+    color: #fff;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 24px;
+    text-align: center;
+  }
+
+  .overlay-screen.hidden {
+    display: none;
+  }
+
+  .ending-title {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    margin-bottom: 32px;
+    white-space: nowrap;
+  }
+
+  .action-pill-btn {
+    background: #8de055;
+    color: #14240b;
+    border: none;
+    border-radius: 24px;
+    padding: 14px 36px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(141, 224, 85, 0.35);
+    transition: transform 0.15s;
+  }
+
+  .action-pill-btn:hover {
+    transform: scale(1.03);
+  }
+</style>
+</head>
+<body>
+
+<div class="phone-shell">
+  <!-- スタート画面（「トークを開く」のみ） -->
+  <div id="titleScreen" class="overlay-screen">
+    <button class="action-pill-btn" onclick="startGame()">トークを開く</button>
+  </div>
+
+  <!-- 終わり画面（「お憑かれさまでした」と「最初からもう一度遊ぶ」のみ） -->
+  <div id="endingScreen" class="overlay-screen hidden">
+    <div class="ending-title">お憑かれさまでした</div>
+    <button class="action-pill-btn" onclick="location.reload()">最初からもう一度遊ぶ</button>
+  </div>
+
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <div class="header-left">
+      <div>
+        <div class="room-title">いつものメンツ (5)</div>
+        <div class="room-sub" id="headerSub">オンライン</div>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button id="speedBtn" class="speed-btn" onclick="toggleSpeed()">速度: ゆっくり</button>
+      <button id="tabSwitchBtn" class="tab-switch-btn" onclick="toggleBrowser()">
+        <span id="tabSwitchLabel">🌐 ブラウザ</span>
+        <span id="browserBadge" class="badge-dot"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- メインエリア -->
+  <div class="view-container">
+    <div class="chat-view">
+      <div id="chatMessages" class="chat-messages">
+        <div id="typingRow" class="typing-indicator-row">
+          <div id="typingAvatar" class="avatar av-na">な</div>
+          <div class="typing-bubble">
+            <span id="typingLabel" class="typing-label">なおやが入力中</span>
+            <div class="typing-dots">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="actionDock" class="action-dock">
+        <div class="input-bar-mock">
+          <div id="mockInputPlaceholder" class="input-field-mock">メッセージを入力</div>
+          <button class="send-btn-mock" disabled>送信</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ブラウザ画面 -->
+    <div id="browserView" class="browser-view">
+      <div class="browser-bar">
+        <div class="search-input-wrap">
+          <input id="searchInput" class="search-input" type="text" placeholder="検索ワードを入力..." onkeydown="if(event.key==='Enter') executeSearch()">
+        </div>
+        <button class="search-go-btn" onclick="executeSearch()">検索</button>
+      </div>
+      <div id="browserHintBar" class="browser-hint-bar">
+        <span id="browserHintText">気になる言葉を検索してみよう</span>
+        <button onclick="toggleBrowser()" style="background:none;border:none;color:#1e40af;font-weight:700;cursor:pointer;font-size:12px;">トークへ戻る ✕</button>
+      </div>
+      <div id="browserContent" class="browser-content">
+        <div class="search-card">
+          <div class="site-title">検索</div>
+          <div class="site-body">気になった病院名・人物名・噂の単語を入力して検索してください。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CHARS = {
+    na: { name: 'なおや', short: 'な', cls: 'av-na' },
+    yu: { name: 'ゆうじ', short: 'ゆ', cls: 'av-yu' },
+    ta: { name: 'たつひろ', short: 'た', cls: 'av-ta' },
+    sh: { name: 'しずか', short: 'し', cls: 'av-sh' },
+    ma: { name: 'まさと', short: 'ま', cls: 'av-ma' }
+  };
+
+  let currentTimeStr = '19:42';
+  let speedMultiplier = 1.35;
+  let isBrowserOpen = false;
+  let activeSearchTask = null;
+
+  const chatMessages = document.getElementById('chatMessages');
+  const typingRow = document.getElementById('typingRow');
+  const typingAvatar = document.getElementById('typingAvatar');
+  const typingLabel = document.getElementById('typingLabel');
+  const actionDock = document.getElementById('actionDock');
+  const browserView = document.getElementById('browserView');
+  const searchInput = document.getElementById('searchInput');
+  const browserContent = document.getElementById('browserContent');
+  const browserBadge = document.getElementById('browserBadge');
+  const tabSwitchBtn = document.getElementById('tabSwitchBtn');
+  const tabSwitchLabel = document.getElementById('tabSwitchLabel');
+  const browserHintText = document.getElementById('browserHintText');
+  const headerSub = document.getElementById('headerSub');
+
+  function showInputBar(placeholderText = 'メッセージを入力') {
+    actionDock.innerHTML = `
+      <div class="input-bar-mock">
+        <div class="input-field-mock">${escapeHtml(placeholderText)}</div>
+        <button class="send-btn-mock" disabled>送信</button>
+      </div>
+    `;
+  }
+
+  function toggleSpeed() {
+    const btn = document.getElementById('speedBtn');
+    if (speedMultiplier === 1.35) {
+      speedMultiplier = 0.8;
+      btn.textContent = '速度: 標準';
+    } else {
+      speedMultiplier = 1.35;
+      btn.textContent = '速度: ゆっくり';
+    }
+  }
+
+  function toggleBrowser(forceState) {
+    isBrowserOpen = typeof forceState === 'boolean' ? forceState : !isBrowserOpen;
+    if (isBrowserOpen) {
+      browserView.classList.add('active');
+      tabSwitchLabel.textContent = '💬 トークへ';
+      browserBadge.classList.remove('active');
+      tabSwitchBtn.classList.remove('highlight');
+      setTimeout(() => searchInput.focus(), 100);
+    } else {
+      browserView.classList.remove('active');
+      tabSwitchLabel.textContent = '🌐 ブラウザ';
+    }
+  }
+
+  function scrollToBottom() {
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function addTimeDivider(label) {
+    const div = document.createElement('div');
+    div.className = 'time-divider';
+    div.textContent = label;
+    chatMessages.insertBefore(div, typingRow);
+    scrollToBottom();
+  }
+
+  function addSystemNote(label) {
+    const div = document.createElement('div');
+    div.className = 'system-note';
+    div.textContent = label;
+    chatMessages.insertBefore(div, typingRow);
+    scrollToBottom();
+  }
+
+  function appendMessage(sender, text, options = {}) {
+    const row = document.createElement('div');
+    row.className = 'msg-row' + (sender === 'ma' ? ' me' : '');
+
+    if (sender !== 'ma') {
+      const av = document.createElement('div');
+      av.className = 'avatar ' + CHARS[sender].cls;
+      av.textContent = CHARS[sender].short;
+      row.appendChild(av);
+    }
+
+    const wrap = document.createElement('div');
+    wrap.className = 'msg-content-wrap';
+
+    if (sender !== 'ma') {
+      const nameEl = document.createElement('div');
+      nameEl.className = 'sender-name';
+      nameEl.textContent = CHARS[sender].name;
+      wrap.appendChild(nameEl);
+    }
+
+    const line = document.createElement('div');
+    line.className = 'bubble-line';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.innerHTML = text.replace(/\n/g, '<br>');
+
+    if (options.attachment === 'peephole') {
+      const box = document.createElement('div');
+      box.className = 'attachment-box';
+      box.innerHTML = `
+        <div class="peephole-scene">
+          <div class="peephole-figure">
+            <div class="peephole-head"></div>
+            <div class="peephole-body"></div>
+          </div>
+        </div>
+        <div class="peephole-caption">IMG_2321.jpg</div>
+      `;
+      bubble.appendChild(box);
+    }
+
+    if (options.attachment === 'talisman') {
+      const box = document.createElement('div');
+      box.className = 'attachment-box';
+      box.innerHTML = `
+        <div class="talisman-scene">
+          <div class="talisman-paper">
+            <div class="talisman-border">
+              <div class="talisman-char">御</div>
+              <div class="talisman-char">憑</div>
+              <div class="talisman-char">様</div>
+              <div class="talisman-stamp">禁后</div>
+            </div>
+          </div>
+        </div>
+        <div class="talisman-caption">IMG_0804.jpg</div>
+      `;
+      bubble.appendChild(box);
+    }
+
+    if (options.urlCard) {
+      const card = document.createElement('div');
+      card.className = 'url-card';
+      card.innerHTML = `
+        ${options.urlCard.domain ? `<div class="url-card-domain">${options.urlCard.domain}</div>` : ''}
+        <div class="url-card-title">${options.urlCard.title}</div>
+        <div class="url-card-sub">${options.urlCard.sub}</div>
+      `;
+      if (options.urlCard.onClick) {
+        card.onclick = options.urlCard.onClick;
+      }
+      bubble.appendChild(card);
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'msg-meta';
+    meta.innerHTML = sender === 'ma' ? `既読 4<br>${currentTimeStr}` : `${currentTimeStr}`;
+
+    line.appendChild(bubble);
+    line.appendChild(meta);
+    wrap.appendChild(line);
+    row.appendChild(wrap);
+
+    chatMessages.insertBefore(row, typingRow);
+    scrollToBottom();
+  }
+
+  function showTyping(sender) {
+    const info = CHARS[sender];
+    typingAvatar.className = 'avatar ' + info.cls;
+    typingAvatar.textContent = info.short;
+    typingLabel.textContent = `${info.name}が入力中`;
+    headerSub.textContent = `${info.name}が入力中…`;
+    showInputBar(`${info.name}が入力中…`);
+    typingRow.classList.add('active');
+    scrollToBottom();
+  }
+
+  function hideTyping() {
+    typingRow.classList.remove('active');
+    headerSub.textContent = 'オンライン';
+    showInputBar('メッセージを入力');
+  }
+
+  function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  async function playSequence(steps, onComplete) {
+    showInputBar('メッセージを入力');
+
+    for (const step of steps) {
+      if (step.time) {
+        currentTimeStr = step.time;
+      }
+      if (step.divider) {
+        await sleep(850 * speedMultiplier);
+        addTimeDivider(step.divider);
+        await sleep(650 * speedMultiplier);
+        continue;
+      }
+      if (step.note) {
+        await sleep(700 * speedMultiplier);
+        addSystemNote(step.note);
+        await sleep(650 * speedMultiplier);
+        continue;
+      }
+
+      const readPause = (step.pauseBefore ?? 1050) * speedMultiplier;
+      await sleep(readPause);
+
+      showTyping(step.s);
+      const charCount = (step.t || '').length;
+      const rawTypingMs = Math.min(4400, Math.max(1500, charCount * 92));
+      await sleep(rawTypingMs * speedMultiplier);
+
+      hideTyping();
+      appendMessage(step.s, step.t, step);
+    }
+
+    if (onComplete) onComplete();
+  }
+
+  // 選択肢表示（URLカード添付もサポート）
+  function showChoices(choices) {
+    actionDock.innerHTML = '';
+    const list = document.createElement('div');
+    list.className = 'choice-list';
+
+    choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = `<span>${c.label}</span><span class="choice-send-icon">送信 ▶</span>`;
+      btn.onclick = () => {
+        showInputBar('メッセージを入力');
+        appendMessage('ma', c.sendText || c.label, c.options || {});
+        if (c.next) c.next();
+      };
+      list.appendChild(btn);
+    });
+
+    actionDock.appendChild(list);
+    scrollToBottom();
+  }
+
+  function promptSearch(taskConfig) {
+    activeSearchTask = taskConfig;
+    browserHintText.textContent = taskConfig.hint;
+    browserBadge.classList.add('active');
+    tabSwitchBtn.classList.add('highlight');
+
+    actionDock.innerHTML = '';
+    const btn = document.createElement('button');
+    btn.className = 'search-prompt-btn';
+    btn.innerHTML = `🔍 ブラウザを開いて「${taskConfig.buttonLabel}」を調べる`;
+    btn.onclick = () => toggleBrowser(true);
+    actionDock.appendChild(btn);
+  }
+
+  function executeSearch() {
+    const q = searchInput.value.trim();
+    if (!q) return;
+
+    if (!activeSearchTask) {
+      browserContent.innerHTML = `
+        <div class="search-meta-count">約 1,420 件 （0.18秒）</div>
+        <div class="search-card">
+          <div class="site-title">「${escapeHtml(q)}」の検索結果</div>
+          <div class="site-body">今は特に新しい情報は見つからなかった。トークに戻ろう。</div>
+        </div>
+      `;
+      return;
+    }
+
+    const matched = activeSearchTask.match(q);
+    if (matched) {
+      activeSearchTask.render(q);
+    } else {
+      browserContent.innerHTML = `
+        <div class="search-meta-count">約 18 件 （0.21秒）</div>
+        <div class="search-card">
+          <div class="site-title">「${escapeHtml(q)}」に一致する有力な情報は見つかりませんでした</div>
+          <div class="site-body">別のキーワードで検索してみてください。（ヒント：${activeSearchTask.hint}）</div>
+        </div>
+      `;
+    }
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  // ==========================================
+  // ストーリー進行シナリオ
+  // ==========================================
+
+  function startGame() {
+    document.getElementById('titleScreen').classList.add('hidden');
+    scene1_Jagariko();
+  }
+
+  function scene1_Jagariko() {
+    playSequence([
+      { divider: '今日 19:42', time: '19:42' },
+      { s: 'na', t: 'なぁ、じゃがりこの由来知ってる？', pauseBefore: 700 },
+      { s: 'yu', t: 'じゃがりこの由来？' },
+      { s: 'ta', t: '出たよなおやの謎クイズ' },
+      { s: 'sh', t: 'じゃがいもからじゃないの？' },
+      { s: 'na', t: 'ぶっぶー！しずかペナルティ1ね！' },
+      { s: 'na', t: 'ヒント！じゃがいも+◯◯です！' }
+    ], () => {
+      showChoices([
+        {
+          label: 'りこ',
+          sendText: 'りこ！じゃがいも＋りこだろ！',
+          next: () => scene1_AfterQuiz(true)
+        },
+        {
+          label: 'りか',
+          sendText: 'りか！じゃがいも＋りかじゃない？',
+          next: () => scene1_AfterQuiz(false)
+        },
+        {
+          label: 'りな',
+          sendText: 'りな！じゃがいも＋りなでしょ',
+          next: () => scene1_AfterQuiz(false)
+        }
+      ]);
+    });
+  }
+
+  function scene1_AfterQuiz(isCorrect) {
+    const reply = isCorrect
+      ? [
+          { s: 'na', t: 'おー！まさと正解！！' },
+          { s: 'na', t: '開発者の友人の「りかこ」さんが美味しそうに食べてる姿から「じゃがりこ」になったんだよ！' }
+        ]
+      : [
+          { s: 'na', t: 'ぶっぶー！まさとにもペナルティ1追加！w' },
+          { s: 'na', t: '正解は「りこ」！開発者の友人の「りかこ」さんが由来なんだよ〜' }
+        ];
+
+    playSequence([
+      ...reply,
+      { s: 'ta', t: '謎クイズ終わった？笑', pauseBefore: 1100 },
+      { s: 'ta', t: 'そんなことよりさっき大舘クリニックの前に救急車2台止まってたよ' },
+      { s: 'yu', t: 'クリニックなんだから救急車くらい止まるんじゃない' },
+      { s: 'ta', t: 'そう思ったんだけど、すごい騒然としてたんだよ' },
+      { s: 'yu', t: '確かに大学病院ならまだしもクリニックに救急車来る？しかも2台も' },
+      { s: 'sh', t: 'ニュースとか出るんじゃない？' }
+    ], () => {
+      showChoices([
+        {
+          label: '調べてみるわ',
+          next: () => promptSearch1()
+        },
+        {
+          label: 'ちょっと検索してみる',
+          next: () => promptSearch1()
+        }
+      ]);
+    });
+  }
+
+  function promptSearch1() {
+    promptSearch({
+      buttonLabel: '大舘クリニック',
+      hint: '「大舘クリニック」で検索してみよう',
+      match: q => q.includes('大舘') || q.includes('クリニック'),
+      render: () => {
+        browserContent.innerHTML = `
+          <div class="search-meta-count">約 12,800 件 （0.19秒）</div>
+          <div class="news-article">
+            <div class="news-outlet"><span class="news-tag">地域速報</span> 霧ヶ谷ローカルニュース</div>
+            <div class="news-headline">◯日未明、三崎商店街で通り魔発生、搬送先は大舘クリニック</div>
+            <div class="news-date">2026年12月8日 19:30 配信（社会面・事件）</div>
+            <div class="site-body">
+              【霧ヶ谷】◯日未明、霧ヶ谷市三崎町の「三崎商店街」の路上で、通行人が刃物のようなもので切りつけられる通り魔事件が発生した。<br><br>
+              消防によると、負傷者は現場から最も近い<strong>大舘クリニック</strong>（同市三崎町2丁目）へ救急搬送されたという。犯人は現場から逃走しており、霧ヶ谷署は傷害事件として周辺の防犯カメラの解析を進めるとともに警戒を強めている。
+            </div>
+            <div class="news-related">関連キーワード：三崎商店街 / 霧ヶ谷市 事件 / 大舘クリニック 救急</div>
+          </div>
+          <div class="search-card" style="margin-top:10px;">
+            <div class="site-header-row">
+              <div class="site-favicon">医</div>
+              <div class="site-url">odate-clinic-kirigaya.jp</div>
+            </div>
+            <div class="site-title">大舘クリニック｜霧ヶ谷市三崎町の内科・外科・救急外傷</div>
+            <div class="site-body">三崎商店街南口より徒歩2分。切り傷・打撲などの急な外傷処置にも対応しております。</div>
+          </div>
+          <button class="share-to-chat-btn" onclick="completeSearch1()">記事URLをコピーしてトークへ戻る</button>
+        `;
+      }
+    });
+  }
+
+  function completeSearch1() {
+    activeSearchTask = null;
+    toggleBrowser(false);
+    const cardOpt = {
+      urlCard: {
+        domain: 'kirigaya-localnews.jp',
+        title: '◯日未明、三崎商店街で通り魔発生、搬送先は大舘クリニック',
+        sub: '霧ヶ谷市三崎町の三崎商店街で通り魔事件が発生。負傷者は現場近くの大舘クリニックへ搬送された…'
+      }
+    };
+    showChoices([
+      {
+        label: 'なんか通り魔あったらしいよ！',
+        options: cardOpt,
+        next: () => scene2_SlasherAndNight()
+      },
+      {
+        label: 'これ見て、商店街で通り魔だって',
+        options: cardOpt,
+        next: () => scene2_SlasherAndNight()
+      }
+    ]);
+  }
+
+  function scene2_SlasherAndNight() {
+    playSequence([
+      { s: 'na', t: 'まじ！？三崎商店街の魚屋の前じゃん！' },
+      { s: 'ta', t: 'ほんとだ！それで大舘クリニックに搬送されたらしいね！' },
+      { s: 'yu', t: '商店街から一番近いのが大舘クリニックだし、あそこの先生外傷の処置が上手いって聞くもんな' },
+      { s: 'sh', t: 'えー被害者無事だといいね' },
+      { s: 'na', t: 'しかも通り魔はまだ捕まってないみたい' },
+      { s: 'ta', t: 'こわ！' },
+      { s: 'yu', t: 'みんな戸締りちゃんとしような' },
+
+      { divider: '23:21', time: '23:21' },
+      { s: 'sh', t: 'ねぇ誰か起きてる？', pauseBefore: 900 },
+      { s: 'sh', t: '誰かがドアノブガチャガチャしてる', pauseBefore: 700 },
+      { s: 'sh', t: 'まって誰かいる', pauseBefore: 650 },
+      { s: 'sh', t: '', attachment: 'peephole', pauseBefore: 800 },
+      { s: 'yu', t: '大丈夫！？絶対開けるなよ！！', pauseBefore: 700 },
+      { s: 'ta', t: 'チェーンもかけて！！', pauseBefore: 650 }
+    ], () => {
+      showChoices([
+        {
+          label: 'さっきの通り魔なんじゃ、、、',
+          next: () => scene2_NightAfterChoice()
+        },
+        {
+          label: '絶対ドアの前に近づくな！',
+          next: () => scene2_NightAfterChoice()
+        }
+      ]);
+    });
+  }
+
+  function scene2_NightAfterChoice() {
+    playSequence([
+      { s: 'sh', t: 'まって怖いこと言わないで本当に' },
+      { s: 'sh', t: 'あ、もういなくなったみたい', pauseBefore: 1300 },
+      { s: 'yu', t: '待て待て！まだ絶対開けるな！' },
+      { s: 'ta', t: '1人で大丈夫？てか警察に連絡したほうがよくない？' },
+      { s: 'sh', t: 'だよね 110番してみる' },
+      { s: 'yu', t: 'なんかあったらすぐ連絡していいから' }
+    ], () => {
+      showChoices([
+        {
+          label: '気をつけてね',
+          next: () => scene3_MorningTalisman()
+        },
+        {
+          label: '何かあったらすぐ電話しろよ',
+          next: () => scene3_MorningTalisman()
+        }
+      ]);
+    });
+  }
+
+  function scene3_MorningTalisman() {
+    playSequence([
+      { divider: '8:05', time: '08:05' },
+      { s: 'na', t: 'しずか大丈夫だった？寝てて気づかなかった', pauseBefore: 900 },
+      { s: 'sh', t: 'あれから警察に来てもらった' },
+      { s: 'sh', t: '見回りを強化してくれるみたい' },
+      { s: 'sh', t: '怖すぎて一睡もできなかったよ' },
+      { s: 'yu', t: '見回りを強化って言ってもな、夜中にドアノブガチャガチャするなんて明らかにおかしいんだから逮捕してほしいわ' },
+      { s: 'sh', t: '警察きてドアの周りとか一緒に確認したんだけどこんなものが落ちてたんだよね' },
+      { s: 'sh', t: '', attachment: 'talisman', pauseBefore: 900 },
+      { s: 'ta', t: 'うわ、こわ、、、なにこれ、、、' },
+      { s: 'yu', t: '気持ちわる…なんて読むんだ？' },
+      { s: 'na', t: 'お…憑依…？' }
+    ], () => {
+      showChoices([
+        {
+          label: 'おつかれさま',
+          sendText: 'これ、「おつかれさま」って読むんじゃないか？',
+          next: () => scene3_AfterReading('おつかれさま')
+        },
+        {
+          label: 'おひょうさま',
+          sendText: '「おひょうさま」って読むのか？',
+          next: () => scene3_AfterReading('おひょうさま')
+        },
+        {
+          label: 'おけがれさま',
+          sendText: '「おけがれさま」とか？',
+          next: () => scene3_AfterReading('おけがれさま')
+        }
+      ]);
+    });
+  }
+
+  function scene3_AfterReading(picked) {
+    const react = picked === 'おつかれさま'
+      ? [{ s: 'yu', t: 'たしかにおつかれさまと読めるか' }]
+      : [
+          { s: 'yu', t: 'いや、よく見たら「おつかれさま」って当て字じゃないか？' },
+          { s: 'na', t: 'あー！「お憑かれさま」ってことか！' }
+        ];
+
+    playSequence([
+      ...react,
+      { s: 'sh', t: 'え、どういう意味だろ、なんなのこれ…' }
+    ], () => {
+      promptSearch({
+        buttonLabel: '御憑様',
+        hint: 'お札に書かれた「御憑様」を検索してみよう',
+        match: q => q.includes('御憑様') || q.includes('お憑かれ') || q.includes('おつかれさま'),
+        render: () => {
+          browserContent.innerHTML = `
+            <div class="search-meta-count">約 3,490 件 （0.24秒）</div>
+            <div class="bbs-thread">
+              <div class="bbs-board-bar">オカルト超常現象＠5ch掲示板 › スレッド一覧</div>
+              <div class="bbs-thread-title">
+                【洒落怖・悪用厳禁】『御憑様（おつかれさま）』のお札について語るスレ Part.3
+              </div>
+              <div class="bbs-post">
+                <div class="bbs-head">1 ：本当にあった怖い名無し：2026/11/19(木) 02:14:08.42 ID:k9Lp02xA</div>
+                最近ネットの一部やSNSで出回ってるタチの悪い呪いのイタズラ。<br>
+                労いの挨拶「おつかれさまでした」の当て字で<strong>『御憑様』</strong>と書いたお札を他人の玄関先に置いていくと、自分についた厄や憑き物をその家の住人になすりつけられるという都市伝説の模倣らしい。
+              </div>
+              <div class="bbs-post">
+                <div class="bbs-head">14 ：本当にあった怖い名無し：2026/11/19(木) 02:39:51.19 ID:mR41vQ8z</div>
+                呪い云々より、夜中にわざわざ他人の家のドア前まで来てお札置いていく人間が一番ホラーだわ。ストーカーとか元カレの嫌がらせで使われるケースが多いらしいぞ。
+              </div>
+              <div class="bbs-post">
+                <div class="bbs-head">27 ：本当にあった怖い名無し：2026/11/20(金) 00:11:04.88 ID:pW82nT1c</div>
+                裏に赤い判子みたいな印が押してあるやつは特定のカルト連中が作ってるって噂もあるな
+              </div>
+            </div>
+            <button class="share-to-chat-btn" onclick="completeSearch2()">スレッドURLをコピーしてトークへ戻る</button>
+          `;
+        }
+      });
+    });
+  }
+
+  function completeSearch2() {
+    activeSearchTask = null;
+    toggleBrowser(false);
+    const cardOpt = {
+      urlCard: {
+        domain: 'occult-bbs.5ch.net',
+        title: '【洒落怖・悪用厳禁】『御憑様（おつかれさま）』のお札について語るスレ',
+        sub: '「御憑様」と書いたお札を他人の玄関先に置いて、自分についた厄をなすりつけるタチの悪いイタズラ…'
+      }
+    };
+    showChoices([
+      {
+        label: 'これ見て…掲示板だとタチの悪い呪いのイタズラってことらしい…',
+        options: cardOpt,
+        next: () => scene4_ExBoyfriend()
+      },
+      {
+        label: '調べてみたらこんなスレ出てきた、厄を他人に押し付けるイタズラだって…',
+        options: cardOpt,
+        next: () => scene4_ExBoyfriend()
+      }
+    ]);
+  }
+
+  function scene4_ExBoyfriend() {
+    playSequence([
+      { s: 'sh', t: 'まって私が憑かれたってこと！？' },
+      { s: 'yu', t: 'イタズラにしてはタチが悪すぎるな' },
+      { s: 'ta', t: 'これはさすがにダメだよね' },
+      { s: 'na', t: 'しずかなんか心当たりとか無いの？' },
+      { s: 'sh', t: '心当たりなんて、、、' },
+      { s: 'sh', t: 'あっ元カレがオカルトとか好きでよくそんな話はしてたかも', pauseBefore: 1100 },
+      { s: 'yu', t: '元カレってちょっと前にフった人だよね？' },
+      { s: 'yu', t: 'フラれた腹いせに…' },
+      { s: 'na', t: 'あり得るかもね' },
+      { s: 'ta', t: '元カレと連絡取れるの？' },
+      { s: 'sh', t: '別れてから連絡とってないけど連絡先は残ってるよ' },
+      { s: 'ta', t: '試しに連絡してみたら？' },
+      { s: 'sh', t: 'ちょっとまってね' },
+      { note: '数分後' },
+      { s: 'sh', t: '既読つかないし電話も出ない', pauseBefore: 1200 },
+      { s: 'yu', t: '犯人だから焦ってシカトしてるパターンか？' },
+      { s: 'na', t: '怪しいポイント1だなぁ' }
+    ], () => {
+      showChoices([
+        {
+          label: '元カレのフルネームなんだっけ？',
+          next: () => askExName()
+        },
+        {
+          label: 'その元カレの名前教えて',
+          next: () => askExName()
+        }
+      ]);
+    });
+  }
+
+  function askExName() {
+    playSequence([
+      { s: 'sh', t: '古澤和紀だよ' }
+    ], () => {
+      promptSearch({
+        buttonLabel: '古澤和紀',
+        hint: '元カレの名前「古澤和紀」を検索してみよう',
+        match: q => q.includes('古澤和紀') || q.includes('古沢和紀') || q.includes('和紀'),
+        render: () => {
+          browserContent.innerHTML = `
+            <div class="search-meta-count">約 410 件 （0.17秒）</div>
+            <div class="news-article">
+              <div class="news-outlet"><span class="news-tag">事件続報</span> 霧ヶ谷タイムズ電子版</div>
+              <div class="news-headline">三崎商店街通り魔事件、被害者の会社員・古澤和紀さん（24）死亡</div>
+              <div class="news-date">2026年12月8日 07:45 配信（社会面）</div>
+              <div class="site-body">
+                未明に霧ヶ谷市の三崎商店街で発生した通り魔事件で、搬送先の<strong>東村大学病院</strong>（同市東村町）で緊急手術を受けていた市内在住の会社員・古澤和紀さん（24）の死亡が確認された。<br><br>
+                司法解剖の結果、死因は刃物で胸部を刺されたことによる失血死。警察は現場から逃走した人物の行方を追っている。
+              </div>
+              <div class="news-related">関連記事：三崎商店街の防犯カメラ映像を解析中 / 霧ヶ谷市内の巡回強化</div>
+            </div>
+            <button class="share-to-chat-btn" onclick="completeSearch3()">この記事のURLをトークに貼る</button>
+          `;
+        }
+      });
+    });
+  }
+
+  function completeSearch3() {
+    activeSearchTask = null;
+    toggleBrowser(false);
+    appendMessage('ma', 'ちょっとこのニュース見て…', {
+      urlCard: {
+        domain: 'kirigaya-times.jp',
+        title: '三崎商店街通り魔事件、被害者の会社員・古澤和紀さん（24）死亡',
+        sub: '未明に三崎商店街で発生した通り魔事件で、搬送先の東村大学病院で治療を受けていた古澤和紀さん（24）の死亡が確認された…'
+      }
+    });
+
+    playSequence([
+      { s: 'sh', t: 'えっ…なんで…', pauseBefore: 1100 },
+      { s: 'yu', t: 'マジかよ…', pauseBefore: 800 },
+      { s: 'ta', t: 'うわ…', pauseBefore: 700 },
+      { s: 'na', t: '待って、マジか…', pauseBefore: 800 },
+      { s: 'sh', t: 'ごめん、ちょっと落ち着いてくる…', pauseBefore: 1000 },
+      { s: 'yu', t: '…', pauseBefore: 1100 },
+      { s: 'na', t: '…', pauseBefore: 900 },
+      { s: 'ta', t: '…', pauseBefore: 900 },
+      { s: 'na', t: '犯人は元カレじゃなかった…' },
+      { s: 'yu', t: 'このニュースなんか違和感ない？' },
+      { s: 'ta', t: '違和感？よくあるニュースサイトって感じだけど' }
+    ], () => {
+      showChoices([
+        {
+          label: '搬送先はクリニックのはずなのに東村大学病院になってる',
+          next: () => scene4_Discrepancy()
+        },
+        {
+          label: '被害者の年齢が思ってたより上だ',
+          next: () => scene4_DiscrepancyWrong()
+        }
+      ]);
+    });
+  }
+
+  function scene4_DiscrepancyWrong() {
+    playSequence([
+      { s: 'yu', t: 'そこじゃなくて、搬送先の病院名だよ！' },
+      { s: 'yu', t: 'さっき見たサイトには大舘クリニックに搬送って書いてあったよな？' },
+      { s: 'ta', t: '確かに！' },
+      { s: 'na', t: '被害者が他にもいて、元カレは東村大学病院に搬送されたとか、クリニックで処置できないからあの後大学病院に搬送されたとか？' }
+    ], () => scene4_SearchSlasherCount());
+  }
+
+  function scene4_Discrepancy() {
+    playSequence([
+      { s: 'yu', t: 'それだ！さっき見たサイトには大舘クリニックに搬送って書いてあったよな？' },
+      { s: 'ta', t: '確かに！' },
+      { s: 'na', t: '被害者が他にもいて、元カレは東村大学病院に搬送されたとか、クリニックで処置できないからあの後大学病院に搬送されたとか？' }
+    ], () => scene4_SearchSlasherCount());
+  }
+
+  function scene4_SearchSlasherCount() {
+    promptSearch({
+      buttonLabel: '通り魔',
+      hint: '「通り魔」で検索して被害者の人数を確認しよう',
+      match: q => q.includes('通り魔') || q.includes('三崎商店街'),
+      render: () => {
+        browserContent.innerHTML = `
+          <div class="search-meta-count">約 28,400 件 （0.22秒）</div>
+          <div class="news-article">
+            <div class="news-outlet"><span class="news-tag">捜査情報</span> 霧ヶ谷ニュースネット</div>
+            <div class="news-headline">三崎商店街通り魔事件、被害者は計2名と判明</div>
+            <div class="news-date">2026年12月8日 08:10 配信</div>
+            <div class="site-body">
+              三崎商店街で発生した通り魔事件について、霧ヶ谷署は<strong>被害者が計2名</strong>であったことを明らかにした。<br><br>
+              うち1名（会社員・古澤和紀さん）は東村大学病院へ搬送された後に死亡が確認され、もう1名の男性は軽傷で商店街近くのクリニックにて治療を受けたという。
+            </div>
+          </div>
+          <button class="share-to-chat-btn" onclick="completeSearch4()">記事URLをコピーしてトークへ戻る</button>
+        `;
+      }
+    });
+  }
+
+  function completeSearch4() {
+    activeSearchTask = null;
+    toggleBrowser(false);
+    const cardOpt = {
+      urlCard: {
+        domain: 'kirigaya-newsnet.jp',
+        title: '三崎商店街通り魔事件、被害者は計2名と判明',
+        sub: '霧ヶ谷署は被害者が計2名であったことを明らかにした。1名は東村大学病院へ搬送後に死亡、もう1名は軽傷…'
+      }
+    };
+    showChoices([
+      {
+        label: 'いや、被害者は2名って書いてあるわ',
+        options: cardOpt,
+        next: () => scene4_AfterCount()
+      },
+      {
+        label: 'この記事だと被害者2名らしい',
+        options: cardOpt,
+        next: () => scene4_AfterCount()
+      }
+    ]);
+  }
+
+  function scene4_AfterCount() {
+    playSequence([
+      { s: 'yu', t: 'だとしたら大舘クリニックから東村大学病院に搬送されたのかな' },
+      { s: 'ta', t: '多分そうじゃない？いや、そういう事にしておこう' },
+      { s: 'na', t: 'こんな時知り合いに関係者がいればな！おれらのまわりにはそんな人いないもんな' },
+      { s: 'yu', t: 'そんなドラマみたいに都合よく行かないだろ' },
+      { s: 'yu', t: 'またなんかあったら話そうぜ' }
+    ], () => {
+      showChoices([
+        {
+          label: 'いまはしずかが落ち着くのを待つか',
+          next: () => scene5_BrotherAndCult()
+        },
+        {
+          label: 'だな、少しそっとしておこう',
+          next: () => scene5_BrotherAndCult()
+        }
+      ]);
+    });
+  }
+
+  function scene5_BrotherAndCult() {
+    playSequence([
+      { divider: '15:20', time: '15:20' },
+      { s: 'sh', t: 'みんなありがとう、落ち着いてきた', pauseBefore: 900 },
+      { s: 'yu', t: 'それはよかった、無理しないようにな' },
+      { s: 'sh', t: 'それで思い出した事があるんだけど…' },
+      { s: 'na', t: 'なに、どんなこと？' },
+      { s: 'sh', t: '和紀がオカルトにハマったのって弟がきっかけみたいな事言ってたんだよね' },
+      { s: 'ta', t: '弟がいたんだ' }
+    ], () => {
+      showChoices([
+        {
+          label: '弟の名前わかる？',
+          next: () => askBrotherName()
+        },
+        {
+          label: 'その弟、なんて名前なの？',
+          next: () => askBrotherName()
+        }
+      ]);
+    });
+  }
+
+  function askBrotherName() {
+    playSequence([
+      { s: 'sh', t: 'たしか「よしのり」だったと思う' }
+    ], () => {
+      promptSearch({
+        buttonLabel: '古澤よしのり',
+        hint: '「古澤よしのり」で検索して本人を探そう',
+        match: q => q.includes('古澤') || q.includes('よしのり') || q.includes('良紀'),
+        render: () => {
+          browserContent.innerHTML = `
+            <div class="search-meta-count">約 1,940 件 （0.21秒） ※該当する人物をタップ</div>
+            <div class="search-card clickable" onclick="selectWrongYoshinori('市議会議員・古澤よしのり（62）')">
+              <div class="site-header-row">
+                <div class="site-favicon">市</div>
+                <div class="site-url">kiri-city-council.jp › members › furusawa</div>
+              </div>
+              <div class="site-title">霧ヶ谷市議会議員 古澤よしのり 公式プロフィール</div>
+              <div class="site-body">昭和39年生まれ。霧ヶ谷市議会4期目。地域インフラ整備と商店街活性化を推進。</div>
+            </div>
+            <div class="search-card clickable" onclick="selectWrongYoshinori('建設会社社長・古澤吉則（58）')">
+              <div class="site-header-row">
+                <div class="site-favicon">建</div>
+                <div class="site-url">furusawa-kensetsu.co.jp › greeting</div>
+              </div>
+              <div class="site-title">有限会社古澤建設 代表取締役 古澤吉則 ご挨拶</div>
+              <div class="site-body">創業35年、霧ヶ谷市の土木・建築を支える古澤建設のホームページ。</div>
+            </div>
+            <div class="search-card clickable" onclick="openYoungYoshinori()">
+              <div class="site-header-row">
+                <div class="site-favicon">S</div>
+                <div class="site-url">social-net.jp › @yoshinori_rei</div>
+              </div>
+              <div class="site-title">古澤良紀（新世紀除霊師） (@yoshinori_rei) / SNS</div>
+              <div class="site-body">霧ヶ谷大学。新世紀除霊師。除霊承ります。お札・厄移しのご相談はDMまで。</div>
+            </div>
+          `;
+        }
+      });
+    });
+  }
+
+  function selectWrongYoshinori(label) {
+    alert(`${label}…おじさんすぎるから違うようだ。別の候補を見てみよう。`);
+  }
+
+  function openYoungYoshinori() {
+    browserContent.innerHTML = `
+      <div class="sns-profile">
+        <div class="sns-header">
+          <div class="sns-icon">良</div>
+          <div>
+            <div style="font-weight:800;font-size:15px;">古澤良紀（新世紀除霊師）</div>
+            <div style="font-size:12px;color:#64748b;">@yoshinori_rei ・ 霧ヶ谷大学3年</div>
+          </div>
+        </div>
+        <div class="sns-bio">新世紀除霊師。除霊承ります。</div>
+        <div class="sns-post-card">
+          <div style="font-size:11px;color:#64748b;margin-bottom:4px;">固定された投稿 ・ 2026/12/01</div>
+          <div style="font-size:13px;color:#1e293b;line-height:1.6;">
+            己に憑いた穢れと災厄を他者へ遷す『御憑様』の護符。頒布希望者は連絡を。
+          </div>
+          <div class="talisman-scene" style="height:150px;margin-top:8px;border-radius:8px;">
+            <div class="talisman-paper" style="transform:scale(0.75);">
+              <div class="talisman-border">
+                <div class="talisman-char">御</div>
+                <div class="talisman-char">憑</div>
+                <div class="talisman-char">様</div>
+                <div class="talisman-stamp">禁后</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="share-to-chat-btn" onclick="completeSearch5()">古澤良紀のSNSをトークに共有する</button>
+      </div>
+    `;
+  }
+
+  function completeSearch5() {
+    activeSearchTask = null;
+    toggleBrowser(false);
+    const cardOpt = {
+      urlCard: {
+        domain: 'social-net.jp',
+        title: '古澤良紀（新世紀除霊師） @yoshinori_rei',
+        sub: '新世紀除霊師。除霊承ります。'
+      }
+    };
+    showChoices([
+      {
+        label: 'この大学生の「古澤良紀」じゃないか？',
+        options: cardOpt,
+        next: () => scene5_AfterBrotherAccount()
+      },
+      {
+        label: 'これっぽいアカウント見つけた',
+        options: cardOpt,
+        next: () => scene5_AfterBrotherAccount()
+      }
+    ]);
+  }
+
+  function scene5_AfterBrotherAccount() {
+    playSequence([
+      { s: 'yu', t: 'これは…' },
+      { s: 'na', t: 'かなりアレだな…' },
+      { s: 'ta', t: 'スピってるってやつ…？' },
+      { s: 'sh', t: '和紀も最初は悩んでたんだけど、弟の言う事を真に受けるようになって' },
+      { s: 'sh', t: 'それが原因で別れたってのもあるんだ' },
+      { s: 'na', t: 'そうだったのか' },
+      { s: 'yu', t: 'これ見てくれ！！' },
+      { s: 'yu', t: '良紀のsnsの投稿に「御憑様」のお札の写真' },
+      { s: 'ta', t: 'あ！！これしずかの家の玄関にあったやつと同じじゃん！！' },
+      { s: 'sh', t: 'これ！絶対同じやつだよ！' }
+    ], () => {
+      showChoices([
+        {
+          label: '古澤良紀とお札の関係性を調べてみよう',
+          next: () => promptSearchCult()
+        },
+        {
+          label: '良紀とあのお札について検索してみるわ',
+          next: () => promptSearchCult()
+        }
+      ]);
+    });
+  }
+
+  function promptSearchCult() {
+    promptSearch({
+      buttonLabel: '古澤良紀 御憑様',
+      hint: '「古澤良紀 御憑様」で検索してみよう',
+      match: q => (q.includes('良紀') || q.includes('古澤')) && (q.includes('御憑様') || q.includes('お札') || q.includes('禁后')),
+      render: () => {
+        browserContent.innerHTML = `
+          <div class="search-meta-count">約 620 件 （0.20秒）</div>
+          <div class="search-card">
+            <div class="site-header-row">
+              <div class="site-favicon">警</div>
+              <div class="site-url">occult-watch.jp › report › kinkokyo-2026</div>
+            </div>
+            <div class="site-title">SNS発の新興オカルト団体「禁后教（きんこうきょう）」の実態とトラブル報告</div>
+            <div class="site-body">
+              霧ヶ谷市内の大学生・<strong>古澤良紀</strong>が独自に展開している新興宗教「禁后教」。<br><br>
+              教義では<strong>「自分に憑いた悪霊や災厄を『御憑様』のお札を使って違う誰かになすりつけることで身が綺麗になる」</strong>と説いており、SNS経由でこのお札を販売していた。近隣住民からは「深夜に無断で玄関先に札を置かれた」という苦情も寄せられている。
+            </div>
+          </div>
+          <div class="search-card">
+            <div class="site-header-row">
+              <div class="site-favicon">Q</div>
+              <div class="site-url">chie-board.jp › question › 14908221</div>
+            </div>
+            <div class="site-title">霧ヶ谷市で噂になっている「禁后教」とは何ですか？ - 教えて！掲示板</div>
+            <div class="site-body">ベストアンサー：ネット怪談の「禁后」をもじって大学生が立ち上げた個人カルトらしいです。お札を他人の家に貼る迷惑行為が問題視されています。</div>
+          </div>
+          <button class="share-to-chat-btn" onclick="completeSearch6()">記事URLをコピーしてトークへ戻る</button>
+        `;
+      }
+    });
+  }
+
+  function completeSearch6() {
+    activeSearchTask = null;
+    toggleBrowser(false);
+    const cardOpt = {
+      urlCard: {
+        domain: 'occult-watch.jp',
+        title: 'SNS発の新興オカルト団体「禁后教（きんこうきょう）」の実態とトラブル報告',
+        sub: '古澤良紀が独自に展開している宗教「禁后教」。自分に憑いた悪霊を違う誰かになすりつける教えのもと御憑様のお札を販売…'
+      }
+    };
+    showChoices([
+      {
+        label: 'これ見て、良紀が独自にやってる「禁后教」って宗教のお札らしい…',
+        options: cardOpt,
+        next: () => scene6_CultAndSlasher()
+      },
+      {
+        label: '「禁后教」って宗教で、お札で悪霊を他人に押し付ける教えだって…',
+        options: cardOpt,
+        next: () => scene6_CultAndSlasher()
+      }
+    ]);
+  }
+
+  function scene6_CultAndSlasher() {
+    playSequence([
+      { s: 'yu', t: 'これはやり過ぎだろ笑' },
+      { s: 'sh', t: 'じゃあうちに来たのは良紀、もしくは良紀の信者ってこと？' },
+      { s: 'ta', t: '禁后教？こんなのがこの町で流行ってたの知らなかった' },
+      { s: 'na', t: '通り魔とかも関係してるのかな' },
+      { s: 'ta', t: 'そこまでやってたらさすがに警察も黙ってなくない？' }
+    ], () => {
+      promptSearch({
+        buttonLabel: '通り魔 禁后教',
+        hint: '「通り魔 禁后教」で検索してみよう',
+        match: q => q.includes('通り魔') && q.includes('禁后教'),
+        render: () => {
+          browserContent.innerHTML = `
+            <div class="search-meta-count">約 1,180 件 （0.25秒）</div>
+            <div class="bbs-thread">
+              <div class="bbs-board-bar">地域情報＠霧ヶ谷市民掲示板 › 事件・防犯</div>
+              <div class="bbs-thread-title">
+                【三崎商店街】霧ヶ谷市通り魔事件 総合スレ Part.4
+              </div>
+              <div class="bbs-post">
+                <div class="bbs-head">312 ：名無しの霧ヶ谷市民：2026/12/08(火) 12:18:44</div>
+                霧ヶ谷市で起きた通り魔事件は禁后教が絡んでるんじゃないかって噂でもちきりだな
+              </div>
+              <div class="bbs-post">
+                <div class="bbs-head">319 ：名無しの霧ヶ谷市民：2026/12/08(火) 12:24:10</div>
+                厄落としの儀式とかで無差別に狙われたって話まで出てる。犯人まだ捕まってないらしいし夜道マジで気をつけろよ
+              </div>
+              <div class="bbs-post">
+                <div class="bbs-head">325 ：名無しの霧ヶ谷市民：2026/12/08(火) 12:31:02</div>
+                商店街の魚屋の前あたり規制線張られてたわ
+              </div>
+            </div>
+            <button class="share-to-chat-btn" onclick="completeSearch7()">スレッドURLをコピーしてトークへ戻る</button>
+          `;
+        }
+      });
+    });
+  }
+
+  function completeSearch7() {
+    activeSearchTask = null;
+    toggleBrowser(false);
+    const cardOpt = {
+      urlCard: {
+        domain: 'kirigaya-bbs.jp',
+        title: '【三崎商店街】霧ヶ谷市通り魔事件 総合スレ Part.4',
+        sub: '霧ヶ谷市で起きた通り魔事件は禁后教が絡んでるんじゃないかって噂でもちきりだな…'
+      }
+    };
+    showChoices([
+      {
+        label: 'やっぱり地元の掲示板でも禁后教が絡んでるって噂でもちきりだわ',
+        options: cardOpt,
+        next: () => scene6_AfterBbsRumor()
+      },
+      {
+        label: '掲示板でも通り魔と禁后教の噂になってるみたい',
+        options: cardOpt,
+        next: () => scene6_AfterBbsRumor()
+      }
+    ]);
+  }
+
+  function scene6_AfterBbsRumor() {
+    playSequence([
+      { s: 'sh', t: 'なんで私がその禁后教？に狙われなきゃいけないの' },
+      { s: 'ta', t: 'しばらくは大人しくしておいたほうがよくないか？' },
+      { s: 'yu', t: 'だな、どうしても出かけたりする時は俺らが付き添うよ' },
+      { s: 'na', t: 'ごめん、ちょっと用事あるから出かけるわ！しずか、気をつけてね！' },
+      { s: 'sh', t: 'ありがとう、いってらっしゃい' },
+      { s: 'yu', t: 'ところで通り魔の犯人って捕まったのかな？続報出てたりする？' }
+    ], () => {
+      promptSearch({
+        buttonLabel: '通り魔 続報',
+        hint: '「通り魔 続報」で検索してみよう',
+        match: q => q.includes('通り魔') && (q.includes('続報') || q.includes('目撃') || q.includes('犯人')),
+        render: () => {
+          browserContent.innerHTML = `
+            <div class="search-meta-count">約 9,410 件 （0.18秒）</div>
+            <div class="news-article">
+              <div class="news-outlet"><span class="news-tag">続報</span> 霧ヶ谷ローカルニュース</div>
+              <div class="news-headline">三崎商店街通り魔事件、直前に男性同士の激しい言い争う声</div>
+              <div class="news-date">2026年12月8日 14:50 配信</div>
+              <div class="site-body">
+                霧ヶ谷市の三崎商店街で発生した通り魔事件の続報。近くの住民の証言によると、事件発生の直前に現場付近から<strong>男性の言い争う声</strong>が聞こえていたという。<br><br>
+                目撃者が現場に着くと、すでに2人やられた状態で犯人は逃げた後だった。すぐさま119番通報が行われ、片方はひどい出血、もう片方は軽傷のように見えたという。警察は逃げた犯人の行方を捜査中。
+              </div>
+              <div class="news-related">関連ニュース：目撃証言「怒鳴り声の直後に悲鳴」 / 霧ヶ谷署が情報提供を呼びかけ</div>
+            </div>
+            <button class="share-to-chat-btn" onclick="completeSearch8()">記事URLをコピーしてトークへ戻る</button>
+          `;
+        }
+      });
+    });
+  }
+
+  function completeSearch8() {
+    activeSearchTask = null;
+    toggleBrowser(false);
+    const cardOpt = {
+      urlCard: {
+        domain: 'kirigaya-localnews.jp',
+        title: '三崎商店街通り魔事件、直前に男性同士の激しい言い争う声',
+        sub: '直前に男性の言い争う声が聞こえたと目撃者の証言。すでに2人やられた状態で、片方はひどい出血、もう片方は軽傷…'
+      }
+    };
+    showChoices([
+      {
+        label: '続報出てた。直前に男性の言い争う声があって、片方はひどい出血、もう片方は軽傷だったらしい',
+        options: cardOpt,
+        next: () => scene6_DetectivePlayAndQuiz2()
+      },
+      {
+        label: 'これ見て、直前に言い争う声が聞こえてたって',
+        options: cardOpt,
+        next: () => scene6_DetectivePlayAndQuiz2()
+      }
+    ]);
+  }
+
+  function scene6_DetectivePlayAndQuiz2() {
+    playSequence([
+      { s: 'yu', t: '当然だけど禁后教については触れられてないな' },
+      { s: 'ta', t: '犯人の足取りも不明…' },
+      { s: 'ta', t: 'もしかしてこの事件の最前線にいるのって俺らなんじゃない？' },
+      { s: 'ta', t: 'だってしずかの件もあるし、真相に近づいて来てる感覚しない！？' },
+      { s: 'sh', t: 'ちょっと…本当に怖いんだよ？' }
+    ], () => {
+      showChoices([
+        {
+          label: '冗談にしては言い過ぎかもな',
+          next: () => scene6_DetectiveStep2()
+        },
+        {
+          label: 'おい、しずかが本気で怖がってるだろ',
+          next: () => scene6_DetectiveStep2()
+        }
+      ]);
+    });
+  }
+
+  function scene6_DetectiveStep2() {
+    playSequence([
+      { s: 'ta', t: 'ごめんって、でも実際そうだと思うんだけどな' },
+      { s: 'yu', t: '確かにやり過ぎかもしれないけど、真実に一番近いのは俺たちかもしれないな' },
+      { s: 'sh', t: 'ゆうじまで…' },
+      { s: 'yu', t: 'それに、通り魔の犯人を捕まえたらしずかの身の安全の確保にも繋がらないか？' },
+      { s: 'ta', t: 'だよな！？警察はパトロールの強化しかしてくれないし、俺たちで犯人捕まえるのが一番早いと思う！' }
+    ], () => {
+      showChoices([
+        {
+          label: '確かにそうだけど…',
+          next: () => scene6_DetectiveStep3()
+        },
+        {
+          label: '気持ちはわかるけど無茶はするなよ',
+          next: () => scene6_DetectiveStep3()
+        }
+      ]);
+    });
+  }
+
+  function scene6_DetectiveStep3() {
+    playSequence([
+      { s: 'sh', t: 'とか言ってるけど内心ワクワクしてるでしょ？' },
+      { s: 'ta', t: 'バレた？w' },
+      { s: 'yu', t: 'い、いや！俺たちは仲間のピンチに立ち上がってるんだ！なぁ？まさと！' }
+    ], () => {
+      showChoices([
+        {
+          label: 'う、うん',
+          next: () => scene6_NaoyaReturns()
+        },
+        {
+          label: 'ま、まぁな…',
+          next: () => scene6_NaoyaReturns()
+        }
+      ]);
+    });
+  }
+
+  function scene6_NaoyaReturns() {
+    playSequence([
+      { s: 'na', t: 'ただいまー！', pauseBefore: 1100 },
+      { s: 'yu', t: 'はや！用事もう終わったの？' },
+      { s: 'na', t: 'うん、軽い用事だったから！' },
+      { s: 'na', t: 'それよりもまたクイズ出していい？' },
+      { s: 'ta', t: '出たー！なおや謎クイズ！w' },
+      { s: 'na', t: 'ではいきます！某ハンバーガーチェーン店で使われてると噂になったのはなんの肉でしょう！' },
+      { s: 'yu', t: 'またベタな…' },
+      { s: 'ta', t: 'うわ、なんだっけそれ！足が4本のニワトリじゃない！？' },
+      { s: 'na', t: 'ぶっぶー！たつひろペナルティ1追加！' },
+      { s: 'na', t: 'ヒントは虫系です！' },
+      { s: 'sh', t: 'ねぇ私いまご飯食べてるんだけど…' }
+    ], () => {
+      showChoices([
+        {
+          label: 'みみず',
+          sendText: 'みみず！ミミズ肉って噂あったよな',
+          next: () => scene6_AfterQuiz2(true)
+        },
+        {
+          label: 'かめむし',
+          sendText: 'かめむし…？',
+          next: () => scene6_AfterQuiz2(false)
+        },
+        {
+          label: 'カタツムリ',
+          sendText: 'カタツムリじゃない？',
+          next: () => scene6_AfterQuiz2(false)
+        }
+      ]);
+    });
+  }
+
+  function scene6_AfterQuiz2(isCorrect) {
+    const react = isCorrect
+      ? [{ s: 'na', t: '正解！さすがまさと！' }]
+      : [{ s: 'na', t: 'ぶっぶー！正解は「みみず」でしたー！' }];
+
+    playSequence([
+      ...react,
+      { s: 'ta', t: 'はい、謎クイズ終了なw' },
+      { s: 'yu', t: 'なおや意外とこういうクイズとか都市伝説系の話好きだよな笑' },
+      { s: 'sh', t: 'なんだっけこの前言ってた話！' },
+      { s: 'na', t: 'どれだろ？偽の警官？' },
+      { s: 'sh', t: 'それそれ！あの話聞いたあと怖くてしばらく部屋明るくしないと寝れなかったんだけど！笑' },
+      { s: 'na', t: 'ごめんごめんw' },
+      { s: 'ta', t: 'どんな話だっけ？' }
+    ], () => {
+      promptSearch({
+        buttonLabel: '偽の警官',
+        hint: '「偽の警官」で検索してみよう',
+        match: q => q.includes('偽の警官') || q.includes('偽警官'),
+        render: () => {
+          browserContent.innerHTML = `
+            <div class="search-meta-count">約 45,200 件 （0.20秒）</div>
+            <div class="search-card">
+              <div class="site-header-row">
+                <div class="site-favicon">怪</div>
+                <div class="site-url">urban-legend.jp › archive › fake-policeman</div>
+              </div>
+              <div class="site-title">【有名都市伝説】偽の警官｜深夜の訪問者と110番の罠</div>
+              <div class="site-body">
+                深夜、一人暮らしの女性宅に警察官の制服を着た男が訪ねてくる。「近所で通り魔事件が起きたので、防犯と戸締まりの確認に来ました」とドアを開けさせようとするが、不審に思った女性が確認のため110番通報をすると「現在、そちらの地区に警官は派遣していない」と告げられる怪談。
+              </div>
+            </div>
+            <div class="search-card">
+              <div class="site-header-row">
+                <div class="site-favicon">百</div>
+                <div class="site-url">kowai-wiki.jp › entry › 偽の警官</div>
+              </div>
+              <div class="site-title">偽の警官 - 現代怪談データベース</div>
+              <div class="site-body">「安心させる肩書き」を使って警戒心を解かせる典型的な都市伝説。防犯意識への警鐘として語られることが多い。</div>
+            </div>
+            <button class="share-to-chat-btn" onclick="completeSearch9()">記事URLをコピーしてトークへ戻る</button>
+          `;
+        }
+      });
+    });
+  }
+
+  function completeSearch9() {
+    activeSearchTask = null;
+    toggleBrowser(false);
+    const cardOpt = {
+      urlCard: {
+        domain: 'urban-legend.jp',
+        title: '【有名都市伝説】偽の警官｜深夜の訪問者と110番の罠',
+        sub: '深夜、警察官を名乗る男が「通り魔事件の確認」と言ってドアを開けさせようとする都市伝説…'
+      }
+    };
+    showChoices([
+      {
+        label: 'これか',
+        options: cardOpt,
+        next: () => scene6_AfterFakeCop()
+      },
+      {
+        label: 'これだな、夜中に警官のフリしてドア開けさせる話',
+        options: cardOpt,
+        next: () => scene6_AfterFakeCop()
+      }
+    ]);
+  }
+
+  function scene6_AfterFakeCop() {
+    playSequence([
+      { s: 'yu', t: 'そうそう、そんな話だったな' },
+      { s: 'ta', t: 'あ、そういえば商店街の事件現場の近く通ったら警察に話しかけられたの思い出した' },
+      { s: 'yu', t: 'このタイミングで思い出す？笑' },
+      { s: 'sh', t: 'どんなこと聞かれたの？' },
+      { s: 'ta', t: '通り魔事件のことを聞かれたよ' },
+      { s: 'ta', t: '逃げる犯人を見なかったか〜とか' },
+      { s: 'ta', t: 'あっもちろんしずかの家に誰か来たこととかお札のことは何も話してないよ！' },
+      { s: 'ta', t: 'だってこれは俺たちが解決するヤマだからな…！' },
+      { s: 'sh', t: '…' },
+      { s: 'yu', t: 'いっそ話してくれてよかったのに' },
+      { s: 'na', t: '間違いないw' },
+      { s: 'yu', t: 'そろそろ寝るか、おやすみ' },
+      { s: 'na', t: 'おやすみー！', pauseBefore: 550 },
+      { s: 'sh', t: 'おやすみなさい', pauseBefore: 550 },
+      { s: 'ta', t: 'おやすみ！', pauseBefore: 550 }
+    ], () => {
+      showChoices([
+        {
+          label: 'おやすみ',
+          next: () => scene7_SaruYume()
+        },
+        {
+          label: 'おやすみ〜',
+          next: () => scene7_SaruYume()
+        }
+      ]);
+    });
+  }
+
+  function scene7_SaruYume() {
+    playSequence([
+      { divider: '9:10', time: '09:10' },
+      { s: 'ta', t: 'みんなおはよう', pauseBefore: 900 },
+      { s: 'ta', t: 'めちゃくちゃ怖い夢見たんだけど' },
+      { s: 'yu', t: 'なに、どんな夢？' },
+      { s: 'ta', t: '夢の中でジェットコースター？みたいな電車みたいなやつに乗ってるんだけどアナウンスで「次は活け作り〜」とか言ったと思ったら一番後ろの乗客が小人に八つ裂きにされて…' },
+      { s: 'na', t: 'え！！待ってそれ猿夢じゃない！？' },
+      { s: 'sh', t: '猿夢？' }
+    ], () => {
+      promptSearch({
+        buttonLabel: '猿夢',
+        hint: '「猿夢」で検索してみよう',
+        match: q => q.includes('猿夢'),
+        render: () => {
+          browserContent.innerHTML = `
+            <div class="search-meta-count">約 83,600 件 （0.19秒）</div>
+            <div class="search-card">
+              <div class="site-header-row">
+                <div class="site-favicon">怖</div>
+                <div class="site-url">urban-legend.jp › sharekowa › saruyume</div>
+              </div>
+              <div class="site-title">【洒落怖】猿夢（さるむ）｜ネット怪談を代表する悪夢の都市伝説</div>
+              <div class="site-body">
+                薄暗い遊園地のジェットコースターのような奇妙な電車に乗せられる悪夢。「次は活け作り〜」「次はミンチ〜」といった不気味な車内アナウンスとともに、小人たちに乗客が後ろから順番に惨殺されていくという有名ネット怪談。自分の番が来ると現実でも命を落とすと噂されている。
+              </div>
+            </div>
+            <div class="search-card">
+              <div class="site-header-row">
+                <div class="site-favicon">百</div>
+                <div class="site-url">kowai-wiki.jp › entry › 猿夢</div>
+              </div>
+              <div class="site-title">猿夢 - 洒落にならないほど怖い話まとめ</div>
+              <div class="site-body">2000年代初頭に掲示板へ投稿された著名な怪談。「明晰夢」「悪夢」をテーマにした都市伝説の代表格。</div>
+            </div>
+            <button class="share-to-chat-btn" onclick="completeSearch10()">記事URLをコピーしてトークへ戻る</button>
+          `;
+        }
+      });
+    });
+  }
+
+  function completeSearch10() {
+    activeSearchTask = null;
+    toggleBrowser(false);
+    const cardOpt = {
+      urlCard: {
+        domain: 'urban-legend.jp',
+        title: '【洒落怖】猿夢（さるむ）｜ネット怪談を代表する悪夢の都市伝説',
+        sub: '奇妙な電車に乗せられ、「次は活け作り〜」などのアナウンスとともに乗客が小人に襲われていくという有名ネット怪談…'
+      }
+    };
+    showChoices([
+      {
+        label: 'ってことらしい',
+        options: cardOpt,
+        next: () => scene7_AfterSaruYume()
+      },
+      {
+        label: 'これだな、有名ネット怪談の「猿夢」ってやつだ',
+        options: cardOpt,
+        next: () => scene7_AfterSaruYume()
+      }
+    ]);
+  }
+
+  function scene7_AfterSaruYume() {
+    playSequence([
+      { s: 'yu', t: 'え、これを見たってこと！？' },
+      { s: 'ta', t: 'うん、ほぼこの内容通りの夢だった' },
+      { s: 'na', t: 'まじかよ！！本当に猿夢みるんだ！！' },
+      { s: 'yu', t: 'なんでテンション上がってんだよこいつ' },
+      { s: 'na', t: '猿夢なんて都市伝説界ではレジェンド級の話なんだよ！' },
+      { s: 'sh', t: 'なにその都市伝説界って笑' },
+      { s: 'sh', t: 'たつひろ体調は？' },
+      { s: 'ta', t: 'まぁ気分は悪いけど特に異変もないから大丈夫そうだよ、ありがとう' },
+      { s: 'na', t: 'なぁまたクイズいいか？' }
+    ], () => {
+      showChoices([
+        {
+          label: '今はやめときなよ',
+          next: () => {
+            playSequence([
+              { s: 'na', t: 'うん、そうだな。また後で落ち着いた時に出すよ' }
+            ], () => scene8_BreakingNewsAndEnding());
+          }
+        },
+        {
+          label: 'もう少し落ち着いてからにしな',
+          next: () => {
+            playSequence([
+              { s: 'na', t: 'うん、そうだな。また後で落ち着いた時に出すよ' }
+            ], () => scene8_BreakingNewsAndEnding());
+          }
+        }
+      ]);
+    });
+  }
+
+  function scene8_BreakingNewsAndEnding() {
+    playSequence([
+      { divider: '13:15', time: '13:15' },
+      { s: 'yu', t: 'おい、これ見ろ！！', pauseBefore: 1000 },
+      {
+        s: 'yu',
+        t: '速報出てる！！',
+        urlCard: {
+          domain: 'kirigaya-times.jp',
+          title: '【速報】三崎商店街通り魔事件、被害者の弟（21）を傷害致死容疑で逮捕',
+          sub: '霧ヶ谷タイムズ - タップして記事を開く',
+          onClick: () => openBreakingNews()
+        }
+      },
+      { s: 'ta', t: 'え、なに！？', pauseBefore: 700 }
+    ], () => {
+      actionDock.innerHTML = '';
+      const btn = document.createElement('button');
+      btn.className = 'search-prompt-btn';
+      btn.innerHTML = '📰 ゆうじが貼った速報ニュースを開く';
+      btn.onclick = () => openBreakingNews();
+      actionDock.appendChild(btn);
+    });
+  }
+
+  function openBreakingNews() {
+    browserHintText.textContent = '速報記事を確認中';
+    browserContent.innerHTML = `
+      <div class="news-article">
+        <div class="news-outlet"><span class="news-tag">逮捕速報</span> 霧ヶ谷タイムズ電子版</div>
+        <div class="news-headline">三崎商店街通り魔事件、被害者の弟（21）を傷害致死容疑で逮捕</div>
+        <div class="news-date">2026年12月8日 13:10 配信（社会面・事件）</div>
+        <div class="site-body">
+          霧ヶ谷市の三崎商店街で発生した事件について、霧ヶ谷署は本日、死亡した会社員・古澤和紀さん（24）の弟である大学生・<strong>古澤良紀容疑者（21）</strong>を傷害致死および住居侵入の疑いで逮捕した。<br><br>
+          警察の調べによると、事件は通り魔による無差別犯行ではなく、兄・和紀さんと弟・良紀容疑者の金銭および個人的なトラブルによる口論が発展した<strong>兄弟喧嘩の延長</strong>だったことが判明。揉み合いの末に双方が刃物で負傷し、軽傷だった良紀容疑者は近くの大舘クリニックで治療を受けた後、犯行を隠すため「通り魔に襲われた」と虚偽の通報をしていたという。<br><br>
+          また、容疑者は独自の宗教活動「禁后教」を名乗り、事件直後に兄の知人女性宅へ「御憑様」と書かれたお札を投函した住居侵入の疑いでも追及されている。
+        </div>
+        <div class="news-related">関連ニュース：霧ヶ谷署「無差別通り魔の恐れはなし」 / 周辺の警戒態勢を解除</div>
+      </div>
+      <button class="share-to-chat-btn" onclick="completeEndingNews()">トークに戻ってみんなと話す</button>
+    `;
+    toggleBrowser(true);
+  }
+
+  function completeEndingNews() {
+    toggleBrowser(false);
+    showChoices([
+      {
+        label: '通り魔なんかじゃなく、ただの兄弟喧嘩の延長だったってことか…',
+        next: () => scene8_FinalConversation()
+      },
+      {
+        label: '大舘クリニックの軽傷の被害者って、弟の良紀本人だったのか…',
+        next: () => scene8_FinalConversation()
+      },
+      {
+        label: '禁后教の呪いとかじゃなく、全部弟の自演だったんだな',
+        next: () => scene8_FinalConversation()
+      }
+    ]);
+  }
+
+  // 説明口調をなくした、自然なリアクション
+  function scene8_FinalConversation() {
+    playSequence([
+      { s: 'sh', t: 'え……じゃあ、夜中にドアノブ回したのも、お札置いたのも、良紀だったの……？' },
+      { s: 'ta', t: 'マジかよ……そういうことだったのか……' },
+      { s: 'yu', t: '……だな。俺らが勝手に深読みして騒いでただけだったみたいだな' },
+      { s: 'sh', t: 'なんか……怖かったけど、霊とか呪いじゃなくて本当によかった……' }
+    ], () => {
+      showChoices([
+        {
+          label: '日常に戻れてよかったな',
+          next: () => scene8_NaoyaFinalQuiz()
+        },
+        {
+          label: 'ほんと、おつかれさま、だな',
+          next: () => scene8_NaoyaFinalQuiz()
+        }
+      ]);
+    });
+  }
+
+  function scene8_NaoyaFinalQuiz() {
+    playSequence([
+      { s: 'yu', t: 'だな。これでようやく普通の日常に戻れるわ' },
+      { s: 'na', t: 'よし！じゃあ空気も落ち着いたところで、さっき保留にしてたクイズ出していい！？', pauseBefore: 1100 },
+      { s: 'ta', t: 'お前この流れで出すのかよ！w' },
+      { s: 'sh', t: 'あはは、もう通常運転だね' },
+      { s: 'yu', t: 'ほんと懲りないなこいつは' },
+      { s: 'na', t: 'では問題！日本で一番多い名字は「佐藤」ですが、2番目に多い名字は何でしょう！' }
+    ], () => {
+      showChoices([
+        {
+          label: '鈴木',
+          sendText: '鈴木！2番目は鈴木だろ！',
+          next: () => scene8_Closing(true)
+        },
+        {
+          label: '高橋',
+          sendText: '高橋じゃない？',
+          next: () => scene8_Closing(false)
+        },
+        {
+          label: '田中',
+          sendText: '田中！',
+          next: () => scene8_Closing(false)
+        }
+      ]);
+    });
+  }
+
+  function scene8_Closing(isCorrect) {
+    const react = isCorrect
+      ? [{ s: 'na', t: '大正解！！まさとクイズ王になれるよ！！' }]
+      : [{ s: 'na', t: 'ぶっぶー！正解は「鈴木」でしたー！やっぱクイズ楽しいわ！' }];
+
+    playSequence([
+      ...react,
+      { s: 'ta', t: '平和すぎるだろw' },
+      { s: 'sh', t: 'みんな、いろいろありがとうね！' },
+      { s: 'yu', t: 'おう、それじゃまたな！' }
+    ], async () => {
+      await sleep(1800);
+      document.getElementById('endingScreen').classList.remove('hidden');
+    });
+  }
+</script>
+</body>
+</html>
