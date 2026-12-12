@@ -1026,8 +1026,7 @@
     <div class="ending-title">第1章 完</div>
     <div class="next-chapter-box">
       <div class="next-chapter-caption">続きはここから</div>
-      <!-- 次章（第2章）の公開URLが決まったら href を書き換えてください -->
-      <a id="nextChapterLink" class="next-chapter-link" href="#chapter2-coming-soon" onclick="handleNextChapterClick(event)">
+      <a id="nextChapterLink" class="next-chapter-link" href="https://daedaemmm.github.io/phone/">
         第2章へ進む ▶
       </a>
     </div>
@@ -1056,9 +1055,9 @@
     <div id="chatView" class="chat-view">
       <div id="chatMessages" class="chat-messages">
         <div id="typingRow" class="typing-indicator-row">
-          <div id="typingAvatar" class="avatar av-to">と</div>
+          <div id="typingAvatar" class="avatar av-to">な</div>
           <div class="typing-bubble">
-            <span id="typingLabel" class="typing-label">とおるが入力中</span>
+            <span id="typingLabel" class="typing-label">なおきが入力中</span>
             <div class="typing-dots">
               <span></span><span></span><span></span>
             </div>
@@ -1097,14 +1096,13 @@
 </div>
 
 <script>
-  // 第2章のURLが決まったらここを書き換える（例: 'https://daedaemmm.github.io/lineadv-ch2/'）
-  const NEXT_CHAPTER_URL = '';
+  const NEXT_CHAPTER_URL = 'https://daedaemmm.github.io/phone/';
 
   const CHARS = {
-    to: { name: 'とおる', short: 'と', cls: 'av-to' },
-    ke: { name: 'けんた', short: 'け', cls: 'av-ke' },
-    ko: { name: 'こうすけ', short: 'こ', cls: 'av-ko' },
-    ay: { name: 'あやか', short: 'あ', cls: 'av-ay' },
+    to: { name: 'なおき', short: 'な', cls: 'av-to' },
+    ke: { name: 'ゆうま', short: 'ゆ', cls: 'av-ke' },
+    ko: { name: 'たかみち', short: 'た', cls: 'av-ko' },
+    ay: { name: 'しおり', short: 'し', cls: 'av-ay' },
     ha: { name: 'はると', short: 'は', cls: 'av-ha' }
   };
 
@@ -1127,15 +1125,6 @@
   const tabSwitchLabel = document.getElementById('tabSwitchLabel');
   const browserHintText = document.getElementById('browserHintText');
   const headerSub = document.getElementById('headerSub');
-
-  function handleNextChapterClick(e) {
-    if (!NEXT_CHAPTER_URL) {
-      e.preventDefault();
-      alert('第2章のURLはこれから接続予定だ（NEXT_CHAPTER_URL を設定すると遷移できる）。');
-    } else {
-      document.getElementById('nextChapterLink').href = NEXT_CHAPTER_URL;
-    }
-  }
 
   function showInputBar(placeholderText = 'メッセージを入力') {
     actionDock.innerHTML = `
@@ -1195,7 +1184,7 @@
     const card = document.createElement('div');
     card.className = 'door-event-card';
     card.innerHTML = `
-      <div class="door-event-time">${escapeHtml(timeLabel)}　玄関のドア</div>
+      <div class="door-event-time">${escapeHtml(timeLabel)} 玄関のドア</div>
       <div class="door-event-sound">${escapeHtml(soundText)}</div>
       <div class="door-event-desc">${descHtml}</div>
     `;
@@ -1432,9 +1421,9 @@
       { divider: '今日 19:42', time: '19:42' },
       { s: 'to', t: 'なぁ、じゃがりこの由来知ってる？', pauseBefore: 700 },
       { s: 'ke', t: 'じゃがりこの由来？' },
-      { s: 'ko', t: '出たよとおるの謎クイズ' },
+      { s: 'ko', t: '出たよなおきの謎クイズ' },
       { s: 'ay', t: 'じゃがいもからじゃないの？' },
-      { s: 'to', t: 'ぶっぶー！あやかペナルティ1ね！' },
+      { s: 'to', t: 'ぶっぶー！しおりペナルティ1ね！' },
       { s: 'to', t: 'ヒント！じゃがいも+◯◯です！' }
     ], () => {
       showChoices([
@@ -1602,7 +1591,7 @@
   function scene3_MorningTalisman() {
     playSequence([
       { divider: '8:05', time: '08:05' },
-      { s: 'to', t: 'あやか大丈夫だった？寝てて気づかなかった', pauseBefore: 900 },
+      { s: 'to', t: 'しおり大丈夫だった？寝てて気づかなかった', pauseBefore: 900 },
       { s: 'ay', t: 'あれから警察に来てもらった' },
       { s: 'ay', t: '見回りを強化してくれるみたい' },
       { s: 'ay', t: '怖すぎて一睡もできなかったよ' },
@@ -1707,7 +1696,7 @@
       { s: 'ay', t: 'まって私が憑かれたってこと！？' },
       { s: 'ke', t: 'イタズラにしてはタチが悪すぎるな' },
       { s: 'ko', t: 'これはさすがにダメだよね' },
-      { s: 'to', t: 'あやかなんか心当たりとか無いの？' },
+      { s: 'to', t: 'しおりなんか心当たりとか無いの？' },
       { s: 'ay', t: '心当たりなんて、、、' },
       { s: 'ay', t: 'あっ元カレがオカルトとか好きでよくそんな話はしてたかも', pauseBefore: 1100 },
       { s: 'ke', t: '元カレってちょっと前にフった人だよね？' },
@@ -1737,21 +1726,21 @@
 
   function askExName() {
     playSequence([
-      { s: 'ay', t: '古澤和紀だよ' }
+      { s: 'ay', t: '古澤和久だよ' }
     ], () => {
       promptSearch({
-        buttonLabel: '古澤和紀',
-        hint: '元カレの名前「古澤和紀」を検索してみよう',
-        match: q => q.includes('古澤和紀') || q.includes('古沢和紀') || q.includes('和紀'),
+        buttonLabel: '古澤和久',
+        hint: '元カレの名前「古澤和久」を検索してみよう',
+        match: q => q.includes('古澤和久') || q.includes('古沢和久') || q.includes('和久'),
         render: () => {
           browserContent.innerHTML = `
             <div class="search-meta-count">約 410 件 （0.17秒）</div>
             <div class="news-article">
               <div class="news-outlet"><span class="news-tag">事件続報</span> 霧ヶ谷タイムズ電子版</div>
-              <div class="news-headline">三崎商店街通り魔事件、被害者の会社員・古澤和紀さん（24）死亡</div>
+              <div class="news-headline">三崎商店街通り魔事件、被害者の会社員・古澤和久さん（24）死亡</div>
               <div class="news-date">2026年12月8日 07:45 配信（社会面）</div>
               <div class="site-body">
-                未明に霧ヶ谷市の三崎商店街で発生した通り魔事件で、搬送先の<strong>東村大学病院</strong>（同市東村町）で緊急手術を受けていた市内在住の会社員・古澤和紀さん（24）の死亡が確認された。<br><br>
+                未明に霧ヶ谷市の三崎商店街で発生した通り魔事件で、搬送先の<strong>東村大学病院</strong>（同市東村町）で緊急手術を受けていた市内在住の会社員・古澤和久さん（24）の死亡が確認された。<br><br>
                 司法解剖の結果、死因は刃物で胸部を刺されたことによる失血死。警察は現場から逃走した人物の行方を追っている。
               </div>
               <div class="news-related">関連記事：三崎商店街の防犯カメラ映像を解析中 / 霧ヶ谷市内の巡回強化</div>
@@ -1769,8 +1758,8 @@
     appendMessage('ha', 'ちょっとこのニュース見て…', {
       urlCard: {
         domain: 'kirigaya-times.jp',
-        title: '三崎商店街通り魔事件、被害者の会社員・古澤和紀さん（24）死亡',
-        sub: '未明に三崎商店街で発生した通り魔事件で、搬送先の東村大学病院で治療を受けていた古澤和紀さん（24）の死亡が確認された…'
+        title: '三崎商店街通り魔事件、被害者の会社員・古澤和久さん（24）死亡',
+        sub: '未明に三崎商店街で発生した通り魔事件で、搬送先の東村大学病院で治療を受けていた古澤和久さん（24）の死亡が確認された…'
       }
     });
 
@@ -1831,7 +1820,7 @@
             <div class="news-date">2026年12月8日 08:10 配信</div>
             <div class="site-body">
               三崎商店街で発生した通り魔事件について、霧ヶ谷署は<strong>被害者が計2名</strong>であったことを明らかにした。<br><br>
-              うち1名（会社員・古澤和紀さん）は東村大学病院へ搬送された後に死亡が確認され、もう1名の男性は軽傷で商店街近くのクリニックにて治療を受けたという。
+              うち1名（会社員・古澤和久さん）は東村大学病院へ搬送された後に死亡が確認され、もう1名の男性は軽傷で商店街近くのクリニックにて治療を受けたという。
             </div>
           </div>
           <button class="share-to-chat-btn" onclick="completeSearch4()">記事URLをコピーしてトークへ戻る</button>
@@ -1874,8 +1863,8 @@
     ], () => {
       showChoices([
         {
-          label: 'いまはあやかも落ち着くのを待つか',
-          sendText: 'いまはあやかが落ち着くのを待つか',
+          label: 'いまはしおりも落ち着くのを待つか',
+          sendText: 'いまはしおりが落ち着くのを待つか',
           next: () => scene5_BrotherAndCult()
         },
         {
@@ -1893,7 +1882,7 @@
       { s: 'ke', t: 'それはよかった、無理しないようにな' },
       { s: 'ay', t: 'それで思い出した事があるんだけど…' },
       { s: 'to', t: 'なに、どんなこと？' },
-      { s: 'ay', t: '和紀がオカルトにハマったのって弟がきっかけみたいな事言ってたんだよね' },
+      { s: 'ay', t: '和久がオカルトにハマったのって弟の良紀がきっかけみたいな事言ってたんだよね' },
       { s: 'ko', t: '弟がいたんだ' }
     ], () => {
       showChoices([
@@ -2015,12 +2004,12 @@
       { s: 'ke', t: 'これは…' },
       { s: 'to', t: 'かなりアレだな…' },
       { s: 'ko', t: 'スピってるってやつ…？' },
-      { s: 'ay', t: '和紀も最初は悩んでたんだけど、弟の言う事を真に受けるようになって' },
+      { s: 'ay', t: '和久も最初は悩んでたんだけど、弟の言う事を真に受けるようになって' },
       { s: 'ay', t: 'それが原因で別れたってのもあるんだ' },
       { s: 'to', t: 'そうだったのか' },
       { s: 'ke', t: 'これ見てくれ！！' },
       { s: 'ke', t: '良紀のsnsの投稿に「御憑様」のお札の写真' },
-      { s: 'ko', t: 'あ！！これあやかの家の玄関にあったやつと同じじゃん！！' },
+      { s: 'ko', t: 'あ！！これしおりの家の玄関にあったやつと同じじゃん！！' },
       { s: 'ay', t: 'これ！絶対同じやつだよ！' }
     ], () => {
       showChoices([
@@ -2162,7 +2151,7 @@
       { s: 'ay', t: 'なんで私がその禁后教？に狙われなきゃいけないの' },
       { s: 'ko', t: 'しばらくは大人しくしておいたほうがよくないか？' },
       { s: 'ke', t: 'だな、どうしても出かけたりする時は俺らが付き添うよ' },
-      { s: 'to', t: 'ごめん、ちょっと用事あるから出かけるわ！あやか、気をつけてね！' },
+      { s: 'to', t: 'ごめん、ちょっと用事あるから出かけるわ！しおり、気をつけてね！' },
       { s: 'ay', t: 'ありがとう、いってらっしゃい' },
       { s: 'ke', t: 'ところで通り魔の犯人って捕まったのかな？続報出てたりする？' }
     ], () => {
@@ -2219,7 +2208,7 @@
       { s: 'ke', t: '当然だけど禁后教については触れられてないな' },
       { s: 'ko', t: '犯人の足取りも不明…' },
       { s: 'ko', t: 'もしかしてこの事件の最前線にいるのって俺らなんじゃない？' },
-      { s: 'ko', t: 'だってあやかの件もあるし、真相に近づいて来てる感覚しない！？' },
+      { s: 'ko', t: 'だってしおりの件もあるし、真相に近づいて来てる感覚しない！？' },
       { s: 'ay', t: 'ちょっと…本当に怖いんだよ？' }
     ], () => {
       showChoices([
@@ -2228,7 +2217,7 @@
           next: () => scene6_DetectiveStep2()
         },
         {
-          label: 'おい、あやかが本気で怖がってるだろ',
+          label: 'おい、しおりが本気で怖がってるだろ',
           next: () => scene6_DetectiveStep2()
         }
       ]);
@@ -2239,8 +2228,8 @@
     playSequence([
       { s: 'ko', t: 'ごめんって、でも実際そうだと思うんだけどな' },
       { s: 'ke', t: '確かにやり過ぎかもしれないけど、真実に一番近いのは俺たちかもしれないな' },
-      { s: 'ay', t: 'けんたまでも…' },
-      { s: 'ke', t: 'それに、通り魔の犯人を捕まえたらしあやかの身の安全の確保にも繋がらないか？', },
+      { s: 'ay', t: 'ゆうままでも…' },
+      { s: 'ke', t: 'それに、通り魔の犯人を捕まえたらしおりの身の安全の確保にも繋がらないか？' },
       { s: 'ko', t: 'だよな！？警察はパトロールの強化しかしてくれないし、俺たちで犯人捕まえるのが一番早いと思う！' }
     ], () => {
       showChoices([
@@ -2281,11 +2270,11 @@
       { s: 'ke', t: 'はや！用事もう終わったの？' },
       { s: 'to', t: 'うん、軽い用事だったから！' },
       { s: 'to', t: 'それよりもまたクイズ出していい？' },
-      { s: 'ko', t: '出たー！とおる謎クイズ！w' },
+      { s: 'ko', t: '出たー！なおき謎クイズ！w' },
       { s: 'to', t: 'ではいきます！某ハンバーガーチェーン店で使われてると噂になったのはなんの肉でしょう！' },
       { s: 'ke', t: 'またベタな…' },
       { s: 'ko', t: 'うわ、なんだっけそれ！足が4本のニワトリじゃない！？' },
-      { s: 'to', t: 'ぶっぶー！こうすけペナルティ1追加！' },
+      { s: 'to', t: 'ぶっぶー！たかみちペナルティ1追加！' },
       { s: 'to', t: 'ヒントは虫系です！' },
       { s: 'ay', t: 'ねぇ私いまご飯食べてるんだけど…' }
     ], () => {
@@ -2317,7 +2306,7 @@
     playSequence([
       ...react,
       { s: 'ko', t: 'はい、謎クイズ終了なw' },
-      { s: 'ke', t: 'とおる意外とこういうクイズとか都市伝説系の話好きだよな笑' },
+      { s: 'ke', t: 'なおき意外とこういうクイズとか都市伝説系の話好きだよな笑' },
       { s: 'ay', t: 'なんだっけこの前言ってた話！' },
       { s: 'to', t: 'どれだろ？偽の警官？' },
       { s: 'ay', t: 'それそれ！あの話聞いたあと怖くてしばらく部屋明るくしないと寝れなかったんだけど！笑' },
@@ -2388,7 +2377,7 @@
       { s: 'ay', t: 'どんなこと聞かれたの？' },
       { s: 'ko', t: '通り魔事件のことを聞かれたよ' },
       { s: 'ko', t: '逃げる犯人を見なかったか〜とか' },
-      { s: 'ko', t: 'あっもちろんあやかの家に誰か来たこととかお札のことは何も話してないよ！' },
+      { s: 'ko', t: 'あっもちろんしおりの家に誰か来たこととかお札のことは何も話してないよ！' },
       { s: 'ko', t: 'だってこれは俺たちが解決するヤマだからな…！' },
       { s: 'ay', t: '…' },
       { s: 'ke', t: 'いっそ話してくれてよかったのに' },
@@ -2486,7 +2475,7 @@
       { s: 'ke', t: 'なんでテンション上がってんだよこいつ' },
       { s: 'to', t: '猿夢なんて都市伝説界ではレジェンド級の話なんだよ！' },
       { s: 'ay', t: 'なにその都市伝説界って笑' },
-      { s: 'ay', t: 'こうすけ体調は？' },
+      { s: 'ay', t: 'たかみち体調は？' },
       { s: 'ko', t: 'まぁ気分は悪いけど特に異変もないから大丈夫そうだよ、ありがとう' },
       { s: 'to', t: 'なぁまたクイズいいか？' }
     ], () => {
@@ -2530,7 +2519,7 @@
       actionDock.innerHTML = '';
       const btn = document.createElement('button');
       btn.className = 'search-prompt-btn';
-      btn.innerHTML = '📰 けんたが貼った速報ニュースを開く';
+      btn.innerHTML = '📰 ゆうまが貼った速報ニュースを開く';
       btn.onclick = () => openBreakingNews();
       actionDock.appendChild(btn);
     });
@@ -2544,8 +2533,8 @@
         <div class="news-headline">三崎商店街通り魔事件、被害者の弟（21）を傷害致死容疑で逮捕</div>
         <div class="news-date">2026年12月8日 13:10 配信（社会面・事件）</div>
         <div class="site-body">
-          霧ヶ谷市の三崎商店街で発生した事件について、霧ヶ谷署は本日、死亡した会社員・古澤和紀さん（24）の弟である大学生・<strong>古澤良紀容疑者（21）</strong>を傷害致死および住居侵入の疑いで逮捕した。<br><br>
-          警察の調べによると、事件は通り魔による無差別犯行ではなく、兄・和紀さんと弟・良紀容疑者の金銭および個人的なトラブルによる口論が発展した<strong>兄弟喧嘩の延長</strong>だったことが判明。揉み合いの末に双方が刃物で負傷し、軽傷だった良紀容疑者は近くの大舘クリニックで治療を受けた後、犯行を隠すため「通り魔に襲われた」と虚偽の通報をしていたという。<br><br>
+          霧ヶ谷市の三崎商店街で発生した事件について、霧ヶ谷署は本日、死亡した会社員・古澤和久さん（24）の弟である大学生・<strong>古澤良紀容疑者（21）</strong>を傷害致死および住居侵入の疑いで逮捕した。<br><br>
+          警察の調べによると、事件は通り魔による無差別犯行ではなく、兄・和久さんと弟・良紀容疑者の金銭および個人的なトラブルによる口論が発展した<strong>兄弟喧嘩の延長</strong>だったことが判明。揉み合いの末に双方が刃物で負傷し、軽傷だった良紀容疑者は近くの大舘クリニックで治療を受けた後、犯行を隠すため「通り魔に襲われた」と虚偽の通報をしていたという。<br><br>
           また、容疑者は独自の宗教活動「禁后教」を名乗り、事件直後に兄の知人女性宅へ「御憑様」と書かれたお札を投函した住居侵入の疑いでも追及されている。
         </div>
         <div class="news-related">関連ニュース：霧ヶ谷署「無差別通り魔の恐れはなし」 / 周辺の警戒態勢を解除</div>
